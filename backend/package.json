@@ -1,0 +1,49 @@
+{
+  "name": "portfolia-ai-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portfolia AI - NestJS + MongoDB Backend API with PDF.js, Mammoth, Tesseract.js OCR & Local NLP",
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "nest build && node dist/seed-cli"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.4.15",
+    "@nestjs/core": "^10.4.15",
+    "@nestjs/mongoose": "^10.1.0",
+    "@nestjs/platform-express": "^10.4.15",
+    "bcryptjs": "^2.4.3",
+    "compromise": "^14.21.0",
+    "cookie-parser": "^1.4.7",
+    "date-fns": "^4.1.0",
+    "dotenv": "^16.4.7",
+    "jose": "^5.9.6",
+    "mammoth": "^1.8.0",
+    "mongoose": "^8.9.5",
+    "multer": "^1.4.5-lts.1",
+    "openai": "^4.77.0",
+    "pdfjs-dist": "4.8.69",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "tesseract.js": "^5.1.1",
+    "wink-eng-lite-web-model": "^1.8.1",
+    "wink-nlp": "^2.4.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^10.4.9",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  }
+}
