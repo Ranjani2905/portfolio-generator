@@ -1,9 +1,26 @@
 "use client";
 
 import React, { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sparkles, Send, ArrowRight, Bot, User as UserIcon, Loader2 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
+import {
+  Sparkles,
+  Send,
+  ArrowLeft,
+  ArrowRight,
+  Bot,
+  User as UserIcon,
+  Loader2,
+} from "lucide-react";
+import { PageHeader, PageLoader, PageShell } from "@/components/ui/PageShell";
+import {
+  BACK_PILL,
+  BTN_LG,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  CARD,
+  INPUT,
+} from "@/components/ui/styles";
 import { PortfolioDataSchema } from "@/lib/portfolio-schema";
 import { apiFetch } from "@/lib/api";
 
@@ -122,14 +139,14 @@ function AiAssistantInner() {
         platform: url.includes("github")
           ? "GitHub"
           : url.includes("linkedin")
-          ? "LinkedIn"
-          : "Website",
+            ? "LinkedIn"
+            : "Website",
         url,
         label: url.includes("github")
           ? "GitHub"
           : url.includes("linkedin")
-          ? "LinkedIn"
-          : "Website",
+            ? "LinkedIn"
+            : "Website",
       }));
 
       const projectText = answers.project || "";
@@ -147,7 +164,9 @@ function AiAssistantInner() {
           ? [
               {
                 id: crypto.randomUUID(),
-                name: projectText.split(/[:.\-–]/)[0]?.slice(0, 60) || "Featured Project",
+                name:
+                  projectText.split(/[:.\-–]/)[0]?.slice(0, 60) ||
+                  "Featured Project",
                 description: projectText,
                 technologies: rawSkills.slice(0, 4),
               },
@@ -157,7 +176,13 @@ function AiAssistantInner() {
           ? [
               {
                 id: crypto.randomUUID(),
-                role: expText.split(/at|[:\-–]/i)[0]?.trim().slice(0, 60) || answers.role || "Experience",
+                role:
+                  expText
+                    .split(/at|[:\-–]/i)[0]
+                    ?.trim()
+                    .slice(0, 60) ||
+                  answers.role ||
+                  "Experience",
                 company: "",
                 description: expText,
               },
@@ -213,23 +238,29 @@ function AiAssistantInner() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl w-full px-4 py-10 sm:px-6 flex-1 flex flex-col">
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-600">
-            <Sparkles className="h-3.5 w-3.5" />
-            AI-Assisted Portfolio Builder
-          </span>
-          <h1 className="text-2xl font-bold text-slate-900">
-            Conversational Portfolio Setup
-          </h1>
-        </div>
+    <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 flex flex-col px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <Link href="/create" className={BACK_PILL}>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          All Creation Options
+        </Link>
         <span className="text-xs font-semibold text-slate-500">
           Step {Math.min(stepIdx + 1, STEPS.length)} of {STEPS.length}
         </span>
       </div>
 
-      <div className="flex-1 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4 overflow-y-auto max-h-[540px]">
+      <div className="mb-6">
+        <PageHeader
+          eyebrow="AI-Assisted Portfolio Builder"
+          eyebrowIcon={Sparkles}
+          title="Conversational"
+          accent="Portfolio Setup"
+        />
+      </div>
+
+      <div
+        className={`${CARD} flex-1 p-5 sm:p-6 space-y-4 overflow-y-auto max-h-[540px]`}
+      >
         {STEPS.slice(0, stepIdx + 1).map((step, idx) => (
           <React.Fragment key={step.key}>
             <div className="flex items-start gap-3">
@@ -275,27 +306,28 @@ function AiAssistantInner() {
       )}
 
       {!isFinished ? (
-        <form onSubmit={handleAnswer} className="mt-4 flex flex-col sm:flex-row gap-2">
+        <form
+          onSubmit={handleAnswer}
+          className="mt-4 flex flex-col sm:flex-row gap-2"
+        >
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={currentStep.placeholder}
-            className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm focus:border-brand-500 focus:outline-none"
+            aria-label={currentStep.question}
+            className={INPUT}
           />
           <div className="flex gap-2">
             {currentStep.optional && (
               <button
                 type="button"
                 onClick={skipStep}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className={`${BTN_SECONDARY} ${BTN_LG}`}
               >
                 Skip
               </button>
             )}
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-            >
+            <button type="submit" className={`${BTN_PRIMARY} ${BTN_LG}`}>
               Next <Send className="h-4 w-4" />
             </button>
           </div>
@@ -306,7 +338,7 @@ function AiAssistantInner() {
             type="button"
             onClick={buildPortfolioFromAnswers}
             disabled={submitting}
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            className={`${BTN_PRIMARY} ${BTN_LG}`}
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting
@@ -322,11 +354,10 @@ function AiAssistantInner() {
 
 export default function AiAssistantCreatePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar />
-      <Suspense fallback={<div className="p-12 text-center">Loading...</div>}>
+    <PageShell>
+      <Suspense fallback={<PageLoader label="Loading assistant..." />}>
         <AiAssistantInner />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }

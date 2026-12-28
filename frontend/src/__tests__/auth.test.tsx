@@ -92,19 +92,13 @@ describe("Login & Signup Pages UI", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Create your Portfolia AI account/i,
+        name: /Create your account/i,
       })
     ).toBeInTheDocument();
 
-    const nameInput = screen.getByPlaceholderText(
-      /Enter your full name \(e\.g\. Alex Morgan\)/i
-    );
-    const emailInput = screen.getByPlaceholderText(
-      /Enter your email \(e\.g\. you@example\.com\)/i
-    );
-    const passwordInput = screen.getByPlaceholderText(
-      /Create a password \(min\. 8 characters\)/i
-    );
+    const nameInput = screen.getByLabelText(/Full name/i);
+    const emailInput = screen.getByLabelText(/Email address/i);
+    const passwordInput = screen.getByLabelText(/^Password$/i);
 
     expect(passwordInput).toHaveAttribute("type", "password");
 
@@ -116,7 +110,7 @@ describe("Login & Signup Pages UI", () => {
     fireEvent.change(emailInput, { target: { value: "alex@example.com" } });
     fireEvent.change(passwordInput, { target: { value: "StrongPass123" } });
     fireEvent.click(
-      screen.getByRole("button", { name: /Create Account & Continue/i })
+      screen.getByRole("button", { name: /^Create Account$/i })
     );
 
     await waitFor(() => {

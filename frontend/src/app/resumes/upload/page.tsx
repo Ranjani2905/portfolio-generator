@@ -23,8 +23,8 @@ import {
   FileCheck2,
   SlidersHorizontal,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { PageLoader, PageShell } from "@/components/ui/PageShell";
+import { BTN_SECONDARY } from "@/components/ui/styles";
 import { formatBytes } from "@/lib/utils";
 import { apiFetch } from "@/lib/api";
 import { TEMPLATES_CATALOG } from "@/lib/templates-catalog";
@@ -361,7 +361,7 @@ function ResumeUploadInner() {
               </div>
 
               <div className="mt-5 flex items-center justify-center gap-3">
-                <label className="tpl-card-gleam inline-flex cursor-pointer items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-600 transition-colors">
+                <label className={`${BTN_SECONDARY} cursor-pointer px-5 py-2.5 text-xs`}>
                   <Upload className="h-3.5 w-3.5" />
                   {file ? "Replace File" : "Choose File"}
                   <input
@@ -822,19 +822,14 @@ function ResumeUploadInner() {
 
 export default function ResumeUploadPage() {
   return (
-    <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-      <UploadFloatingDoodles />
-      <Navbar />
+    <PageShell backdrop={<UploadFloatingDoodles />}>
       <Suspense
         fallback={
-          <div className="relative z-10 p-16 text-center text-sm text-slate-500">
-            Loading upload workspace...
-          </div>
+          <PageLoader label="Loading upload workspace..." />
         }
       >
         <ResumeUploadInner />
       </Suspense>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

@@ -14,8 +14,8 @@ import {
   Target,
   GitCompare,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { PageHeader, PageShell } from "@/components/ui/PageShell";
+import { BTN_LG, BTN_PRIMARY, CARD, ICON_TILE } from "@/components/ui/styles";
 
 export default function FeaturesPage() {
   const modules = [
@@ -82,28 +82,22 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar />
-      <main className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-            Everything You Need to Build and Share Your Portfolio
-          </h1>
-          <p className="mt-4 text-lg text-slate-600">
-            Portfolia AI combines document parsing, OCR, ethical AI writing
-            assistance, and reusable templates in one streamlined platform.
-          </p>
-        </div>
+    <PageShell>
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <PageHeader
+          align="center"
+          eyebrow="Features"
+          title="Everything You Need to Build and"
+          accent="Share Your Portfolio"
+          subtitle="Portfolia AI combines document parsing, OCR, ethical AI writing assistance, and reusable templates in one streamlined platform."
+        />
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {modules.map((m) => {
             const Icon = m.icon;
             return (
-              <div
-                key={m.title}
-                className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm"
-              >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 mb-4">
+              <div key={m.title} className={`${CARD} p-6`}>
+                <span className={`${ICON_TILE} mb-4`}>
                   <Icon className="h-5 w-5" />
                 </span>
                 <h2 className="font-bold text-slate-900">{m.title}</h2>
@@ -116,15 +110,11 @@ export default function FeaturesPage() {
         </div>
 
         <div className="mt-14 text-center">
-          <Link
-            href="/create"
-            className="inline-flex items-center rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-          >
+          <Link href="/create" className={`${BTN_PRIMARY} ${BTN_LG}`}>
             Start Creating Your Portfolio
           </Link>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

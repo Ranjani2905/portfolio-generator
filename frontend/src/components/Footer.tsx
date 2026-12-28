@@ -4,12 +4,12 @@ import { Sparkles } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white no-print">
+    <footer className="relative z-10 mt-auto border-t border-slate-200 bg-white no-print">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-3">
             <Link href="/" className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-600 text-white">
                 <Sparkles className="h-4 w-4" />
               </span>
               <span className="font-bold text-slate-900">Portfolia AI</span>
