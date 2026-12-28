@@ -20,6 +20,7 @@ import {
   Download,
   ArrowLeft,
   ExternalLink,
+  Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 
@@ -67,8 +68,11 @@ export default function PortfolioAnalyticsPage() {
     return (
       <div className="min-h-screen flex flex-col bg-slate-50">
         <Navbar />
-        <div className="p-12 text-center text-slate-500">
-          Loading portfolio analytics...
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 p-12 text-slate-600">
+          <Loader2 className="h-7 w-7 animate-spin text-brand-600" />
+          <span className="text-sm font-semibold">
+            Loading portfolio analytics...
+          </span>
         </div>
       </div>
     );

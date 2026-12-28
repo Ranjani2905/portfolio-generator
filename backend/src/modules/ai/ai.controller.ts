@@ -268,10 +268,15 @@ export class AiController {
       userId: new Types.ObjectId(req.user!.id),
       portfolioId: parsed.data.portfolioId ?? null,
       operation: "ROLE_OPTIMIZE",
-      provider: process.env.OPENAI_API_KEY
-        ? "OPENAI"
-        : "DETERMINISTIC_FALLBACK",
-      model: process.env.OPENAI_MODEL || "role-optimizer-v1",
+      provider:
+        optimization.provider ||
+        (process.env.GEMINI_API_KEY
+          ? "GEMINI"
+          : "DETERMINISTIC_FALLBACK"),
+      model:
+        optimization.model ||
+        process.env.GEMINI_MODEL ||
+        "role-optimizer-v1",
       status: "SUCCESS",
       durationMs: Date.now() - startedAt,
     });

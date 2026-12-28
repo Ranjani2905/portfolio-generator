@@ -9,6 +9,7 @@ import {
   X,
   Check,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -52,6 +53,7 @@ function TemplatesGalleryInner() {
   const activePreview = TEMPLATES_CATALOG.find((t) => t.id === previewTplId);
 
   async function handleSelectTemplate(templateId: string) {
+    if (selecting) return;
     setSelecting(templateId);
     try {
       const meRes = await apiFetch("/api/auth/me");
@@ -174,10 +176,14 @@ function TemplatesGalleryInner() {
               </button>
               <button
                 onClick={() => handleSelectTemplate(tpl.id)}
-                disabled={selecting === tpl.id}
+                disabled={Boolean(selecting)}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
               >
-                <Check className="h-3.5 w-3.5" />
+                {selecting === tpl.id ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Check className="h-3.5 w-3.5" />
+                )}
                 {selecting === tpl.id ? "Opening..." : "Select Template"}
               </button>
             </div>
@@ -222,9 +228,15 @@ function TemplatesGalleryInner() {
               </div>
               <button
                 onClick={() => handleSelectTemplate(activePreview.id)}
-                className="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+                disabled={Boolean(selecting)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
               >
-                Use This Template
+                {selecting === activePreview.id && (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                )}
+                {selecting === activePreview.id
+                  ? "Opening..."
+                  : "Use This Template"}
               </button>
               <button
                 onClick={() => setPreviewTplId(null)}

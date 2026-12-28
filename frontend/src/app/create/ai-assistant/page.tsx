@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sparkles, Send, ArrowRight, Bot, User as UserIcon } from "lucide-react";
+import { Sparkles, Send, ArrowRight, Bot, User as UserIcon, Loader2 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { PortfolioDataSchema } from "@/lib/portfolio-schema";
 import { apiFetch } from "@/lib/api";
@@ -303,14 +303,16 @@ function AiAssistantInner() {
       ) : (
         <div className="mt-4 flex justify-end">
           <button
+            type="button"
             onClick={buildPortfolioFromAnswers}
             disabled={submitting}
             className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
           >
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {submitting
               ? "Generating Portfolio..."
               : "Generate Portfolio & Review"}
-            <ArrowRight className="h-4 w-4" />
+            {!submitting && <ArrowRight className="h-4 w-4" />}
           </button>
         </div>
       )}

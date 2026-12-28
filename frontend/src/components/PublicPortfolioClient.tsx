@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Mail, Send, X } from "lucide-react";
+import { CheckCircle2, Loader2, Mail, Send, X } from "lucide-react";
 import type { PortfolioData, PortfolioSettings } from "@/lib/portfolio-schema";
 import { apiFetch } from "@/lib/api";
 import { PortfolioRenderer } from "./templates/PortfolioRenderer";
@@ -209,7 +209,11 @@ export function PublicPortfolioClient({
                   disabled={sending}
                   className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
                 >
-                  <Send className="h-3.5 w-3.5" />
+                  {sending ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
                   {sending ? "Sending..." : "Send Message"}
                 </button>
               </form>

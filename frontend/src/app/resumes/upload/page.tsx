@@ -76,6 +76,7 @@ function ResumeUploadInner() {
   const [selectedDiffFields, setSelectedDiffFields] = useState<Set<string>>(
     new Set()
   );
+  const [applyingDiff, setApplyingDiff] = useState(false);
 
   useEffect(() => {
     apiFetch("/api/auth/me")
@@ -187,34 +188,41 @@ function ResumeUploadInner() {
   }
 
   async function applyDiffChanges() {
-    if (!diffResult || !comparePortfolioId) return;
-    const portRes = await apiFetch(`/api/portfolios/${comparePortfolioId}`);
-    if (!portRes.ok) return;
-    const { portfolio } = await portRes.json();
-    const current: PortfolioData = JSON.parse(portfolio.contentJson);
-    const next: PortfolioData = { ...current };
-    const ext = diffResult.extractedData;
+    if (!diffResult || !comparePortfolioId || applyingDiff) return;
+    setApplyingDiff(true);
+    try {
+      const portRes = await apiFetch(`/api/portfolios/${comparePortfolioId}`);
+      if (!portRes.ok) return;
+      const { portfolio } = await portRes.json();
+      const current: PortfolioData = JSON.parse(portfolio.contentJson);
+      const next: PortfolioData = { ...current };
+      const ext = diffResult.extractedData;
 
-    if (selectedDiffFields.has("personal.name"))
-      next.personal.name = ext.personal.name;
-    if (selectedDiffFields.has("personal.title"))
-      next.personal.title = ext.personal.title;
-    if (selectedDiffFields.has("summary")) next.summary = ext.summary;
-    if (selectedDiffFields.has("skills")) next.skills = ext.skills;
-    if (selectedDiffFields.has("experience")) next.experience = ext.experience;
-    if (selectedDiffFields.has("projects")) next.projects = ext.projects;
-    if (selectedDiffFields.has("education")) next.education = ext.education;
+      if (selectedDiffFields.has("personal.name"))
+        next.personal.name = ext.personal.name;
+      if (selectedDiffFields.has("personal.title"))
+        next.personal.title = ext.personal.title;
+      if (selectedDiffFields.has("summary")) next.summary = ext.summary;
+      if (selectedDiffFields.has("skills")) next.skills = ext.skills;
+      if (selectedDiffFields.has("experience")) next.experience = ext.experience;
+      if (selectedDiffFields.has("projects")) next.projects = ext.projects;
+      if (selectedDiffFields.has("education")) next.education = ext.education;
 
-    await apiFetch(`/api/portfolios/${comparePortfolioId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        content: next,
-        saveVersionLabel: "Applied Updated Resume Comparison",
-      }),
-    });
+      const putRes = await apiFetch(`/api/portfolios/${comparePortfolioId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: next,
+          saveVersionLabel: "Applied Updated Resume Comparison",
+        }),
+      });
 
-    router.push(`/portfolios/${comparePortfolioId}/review`);
+      if (putRes.ok) {
+        router.push(`/portfolios/${comparePortfolioId}/review`);
+      }
+    } finally {
+      setApplyingDiff(false);
+    }
   }
 
   const isProcessing =
@@ -790,10 +798,20 @@ function ResumeUploadInner() {
             <button
               type="button"
               onClick={applyDiffChanges}
-              className="tpl-card-gleam w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-brand-700 transition"
+              disabled={applyingDiff}
+              className="tpl-card-gleam w-full inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-3.5 text-sm font-semibold text-white shadow-md hover:bg-brand-700 disabled:opacity-50 transition"
             >
-              Apply Selected Updates &amp; Open Review
-              <ArrowRight className="h-4 w-4" />
+              {applyingDiff ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Applying Updates...
+                </>
+              ) : (
+                <>
+                  Apply Selected Updates &amp; Open Review
+                  <ArrowRight className="h-4 w-4" />
+                </>
+              )}
             </button>
           </motion.section>
         )}

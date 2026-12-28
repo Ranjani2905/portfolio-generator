@@ -181,7 +181,7 @@ export default function PortfolioReviewPage() {
     nextData?: PortfolioData,
     nextSettings?: PortfolioSettings
   ) {
-    if (!data) return;
+    if (saving || !data) return;
     setSaving(true);
     setSaveMsg("");
     try {
@@ -198,7 +198,11 @@ export default function PortfolioReviewPage() {
       if (res.ok) {
         setSaveMsg("Saved");
         setTimeout(() => setSaveMsg(""), 2500);
+        return true;
       }
+      return false;
+    } catch {
+      return false;
     } finally {
       setSaving(false);
     }
@@ -241,7 +245,7 @@ export default function PortfolioReviewPage() {
   }
 
   async function handleGenerateSummary() {
-    if (!data) return;
+    if (saving || !data) return;
     setAiBusy("generate-summary");
     try {
       const res = await apiFetch("/api/ai/generate-summary", {
@@ -283,7 +287,7 @@ export default function PortfolioReviewPage() {
   }
 
   async function handleOptimizeRole() {
-    if (!data) return;
+    if (saving || !data) return;
     setAiBusy("role-opt");
     try {
       const res = await apiFetch("/api/ai/optimize-role", {
@@ -426,13 +430,26 @@ export default function PortfolioReviewPage() {
             <button
               type="button"
               onClick={async () => {
-                await savePortfolio();
-                router.push(`/portfolios/${portfolioId}/editor`);
+                if (saving) return;
+                const ok = await savePortfolio();
+                if (ok) {
+                  router.push(`/portfolios/${portfolioId}/editor`);
+                }
               }}
-              className="group tpl-card-gleam inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-brand-600/20 hover:bg-brand-700 transition"
+              disabled={saving}
+              className="group tpl-card-gleam inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-md shadow-brand-600/20 hover:bg-brand-700 disabled:opacity-50 transition"
             >
-              Save &amp; Open Design Editor
-              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              {saving ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  Save &amp; Open Design Editor
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -1633,6 +1650,7 @@ export default function PortfolioReviewPage() {
                     </ul>
                     <button
                       type="button"
+                      disabled={saving}
                       onClick={async () => {
                         const nextSettings: PortfolioSettings = {
                           ...settings,
@@ -1647,9 +1665,10 @@ export default function PortfolioReviewPage() {
                         setData(nextData);
                         await savePortfolio(nextData, nextSettings);
                       }}
-                      className="w-full rounded-xl bg-brand-600 py-2 text-xs font-semibold text-white hover:bg-brand-700 transition"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50 transition"
                     >
-                      Apply Recommended Section Order
+                      {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      {saving ? "Applying..." : "Apply Recommended Section Order"}
                     </button>
                   </motion.div>
                 )}

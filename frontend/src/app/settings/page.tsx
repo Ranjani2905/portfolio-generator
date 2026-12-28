@@ -445,7 +445,11 @@ export default function SettingsPage() {
                       disabled={verifyBusy}
                       className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
                     >
-                      <Mail className="h-3 w-3" />
+                      {verifyBusy ? (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Mail className="h-3 w-3" />
+                      )}
                       {verifyBusy ? "Sending..." : "Resend verification email"}
                     </button>
                     {verifyMsg && (
@@ -505,6 +509,9 @@ export default function SettingsPage() {
                       disabled={changeEmailBusy}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
                     >
+                      {changeEmailBusy && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      )}
                       {changeEmailBusy
                         ? "Sending confirmation..."
                         : "Send Email Confirmation"}

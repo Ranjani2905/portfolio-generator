@@ -329,4 +329,74 @@ describe("Core Studio Pages UI & Confirm Modals", () => {
     fireEvent.click(screen.getByRole("button", { name: /Show password/i }));
     expect(newPassInput).toHaveAttribute("type", "text");
   });
+
+  it("disables action buttons while API request is pending to prevent duplicate calls", async () => {
+    let resolveDup!: (val: unknown) => void;
+    const dupPromise = new Promise((r) => {
+      resolveDup = r;
+    });
+    let duplicateCalls = 0;
+
+    mockApiFetch.mockImplementation((url: string, opts?: RequestInit) => {
+      if (url === "/api/auth/me") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            user: { id: "u-1", name: "Aarav Mehta", email: "aarav@example.com" },
+          }),
+        });
+      }
+      if (url === "/api/portfolios") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            portfolios: [
+              {
+                id: "p-1",
+                title: "Aarav Mehta Portfolio",
+                slug: "aarav-mehta",
+                status: "PUBLISHED",
+                isPublic: true,
+                templateId: "developer-dark",
+                completeness: 92,
+                updatedAt: new Date().toISOString(),
+                template: { id: "developer-dark", name: "Developer Dark" },
+                _count: { analytics: 14, versions: 2 },
+              },
+            ],
+          }),
+        });
+      }
+      if (url === "/api/resumes") {
+        return Promise.resolve({ ok: true, json: async () => ({ resumes: [] }) });
+      }
+      if (url === "/api/portfolios/p-1/duplicate" && opts?.method === "POST") {
+        duplicateCalls += 1;
+        return dupPromise;
+      }
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+
+    render(<DashboardPage />);
+
+    const dupBtn = await screen.findByRole("button", {
+      name: /Duplicate Aarav Mehta Portfolio/i,
+    });
+    expect(dupBtn).not.toBeDisabled();
+
+    // Rapidly click twice while API call is pending
+    fireEvent.click(dupBtn);
+    expect(dupBtn).toBeDisabled();
+    fireEvent.click(dupBtn);
+    expect(duplicateCalls).toBe(1);
+
+    resolveDup({ ok: true, json: async () => ({ portfolio: { id: "p-2" } }) });
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", {
+          name: /Duplicate Aarav Mehta Portfolio/i,
+        })
+      ).not.toBeDisabled();
+    });
+  });
 });

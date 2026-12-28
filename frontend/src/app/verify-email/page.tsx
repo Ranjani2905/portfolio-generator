@@ -155,7 +155,8 @@ function VerifyEmailContent() {
 
               <button
                 type="submit"
-                className="h-11 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 transition-colors"
+                disabled={status === ("verifying" as string)}
+                className="h-11 w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 disabled:opacity-50 transition-colors"
               >
                 {mode === "change-email" ? "Confirm New Email" : "Verify Email"}
                 <ArrowRight className="h-4 w-4" />

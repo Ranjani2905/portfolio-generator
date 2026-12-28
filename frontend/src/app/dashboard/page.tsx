@@ -72,6 +72,8 @@ export default function DashboardPage() {
 
   const [pendingDelete, setPendingDelete] = useState<PortfolioSummary | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
+  const [unpublishingId, setUnpublishingId] = useState<string | null>(null);
 
   async function loadDashboard() {
     setLoading(true);
@@ -107,10 +109,16 @@ export default function DashboardPage() {
   }, []);
 
   async function handleDuplicate(id: string) {
-    const res = await apiFetch(`/api/portfolios/${id}/duplicate`, {
-      method: "POST",
-    });
-    if (res.ok) await loadDashboard();
+    if (duplicatingId) return;
+    setDuplicatingId(id);
+    try {
+      const res = await apiFetch(`/api/portfolios/${id}/duplicate`, {
+        method: "POST",
+      });
+      if (res.ok) await loadDashboard();
+    } finally {
+      setDuplicatingId(null);
+    }
   }
 
   async function confirmDeletePortfolio() {
@@ -130,10 +138,16 @@ export default function DashboardPage() {
   }
 
   async function handleUnpublish(id: string) {
-    const res = await apiFetch(`/api/portfolios/${id}/unpublish`, {
-      method: "POST",
-    });
-    if (res.ok) await loadDashboard();
+    if (unpublishingId) return;
+    setUnpublishingId(id);
+    try {
+      const res = await apiFetch(`/api/portfolios/${id}/unpublish`, {
+        method: "POST",
+      });
+      if (res.ok) await loadDashboard();
+    } finally {
+      setUnpublishingId(null);
+    }
   }
 
   async function handleResendVerification() {
@@ -206,8 +220,9 @@ export default function DashboardPage() {
               type="button"
               onClick={handleResendVerification}
               disabled={resendBusy}
-              className="rounded-xl bg-amber-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-50 transition"
             >
+              {resendBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               {resendBusy ? "Sending..." : "Resend verification email"}
             </button>
           </div>
@@ -431,21 +446,31 @@ export default function DashboardPage() {
                       <button
                         type="button"
                         onClick={() => handleUnpublish(p.id)}
+                        disabled={unpublishingId === p.id}
                         title="Unpublish"
                         aria-label={`Unpublish ${p.title}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 transition"
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition"
                       >
-                        <EyeOff className="h-3.5 w-3.5" />
+                        {unpublishingId === p.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <EyeOff className="h-3.5 w-3.5" />
+                        )}
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => handleDuplicate(p.id)}
+                      disabled={duplicatingId === p.id}
                       title="Duplicate portfolio"
                       aria-label={`Duplicate ${p.title}`}
-                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 transition"
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition"
                     >
-                      <Copy className="h-3.5 w-3.5" />
+                      {duplicatingId === p.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
                     </button>
                     <button
                       type="button"

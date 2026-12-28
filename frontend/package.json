@@ -4,6 +4,7 @@
   "private": true,
   "description": "Portfolia AI - Standalone Next.js Frontend",
   "scripts": {
+    "predev": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true})\"",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

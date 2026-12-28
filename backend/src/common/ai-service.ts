@@ -1,4 +1,3 @@
-import OpenAI from "openai";
 import { PortfolioData, PortfolioDataSchema } from "./portfolio-schema";
 import {
   alignResumeToTemplate,
@@ -11,25 +10,100 @@ import { cleanInstructionalContent } from "./resume-extractor";
 
 export { alignResumeToTemplate };
 
-let cachedClient: OpenAI | null = null;
-let cachedApiKey = "";
+const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
-function getOpenAIClient(): OpenAI | null {
-  const key = process.env.OPENAI_API_KEY?.trim() || "";
-  if (!key) return null;
-  if (!cachedClient || cachedApiKey !== key) {
-    cachedClient = new OpenAI({
-      apiKey: key,
-      timeout: 25_000,
-      maxRetries: 2,
-    });
-    cachedApiKey = key;
-  }
-  return cachedClient;
+function getGeminiApiKey(): string {
+  return process.env.GEMINI_API_KEY?.trim() || "";
 }
 
-function getModelName(): string {
-  return process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+function getGeminiModelName(): string {
+  return (
+    process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite"
+  ).replace(/^models\//, "");
+}
+
+async function callGemini(params: {
+  systemPrompt: string;
+  userPrompt: string;
+  temperature: number;
+  jsonMode?: boolean;
+}): Promise<{ text: string; model: string }> {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY is not configured");
+  }
+
+  const model = getGeminiModelName();
+  const url = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25_000);
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{ text: params.systemPrompt }],
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: params.userPrompt }],
+          },
+        ],
+        generationConfig: {
+          temperature: params.temperature,
+          ...(params.jsonMode ? { responseMimeType: "application/json" } : {}),
+        },
+      }),
+      signal: controller.signal,
+    });
+
+    const data = (await res.json().catch(() => ({}))) as {
+      candidates?: Array<{
+        content?: {
+          parts?: Array<{ text?: string; thought?: boolean }>;
+        };
+      }>;
+      error?: { message?: string };
+    };
+
+    if (!res.ok) {
+      throw new Error(
+        data.error?.message || `Gemini API returned HTTP ${res.status}`
+      );
+    }
+
+    const text = (data.candidates?.[0]?.content?.parts || [])
+      .filter((p) => !p.thought)
+      .map((p) => p.text || "")
+      .join("")
+      .trim();
+
+    if (!text) {
+      throw new Error("Empty Gemini response");
+    }
+
+    return { text, model };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function stripJsonCodeFences(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("```")) {
+    return trimmed
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/, "")
+      .trim();
+  }
+  return trimmed;
 }
 
 async function withRetry<T>(
@@ -92,12 +166,12 @@ export async function extractStructuredPortfolioWithAI(rawText: string): Promise
   uncertainFields: string[];
   sourceReferences: Record<string, string>;
   recommendedTemplateId: string;
-  provider: "OPENAI" | "DETERMINISTIC_FALLBACK" | "NLP_LOCAL";
+  provider: "GEMINI" | "DETERMINISTIC_FALLBACK" | "NLP_LOCAL";
   model: string;
 }> {
   const nlpFallback = parseResumeWithNlp(rawText);
 
-  if (process.env.USE_AI_EXTRACTION !== "true") {
+  if (process.env.USE_AI_EXTRACTION !== "true" || !getGeminiApiKey()) {
     return {
       ...nlpFallback,
       provider: "NLP_LOCAL",
@@ -105,16 +179,6 @@ export async function extractStructuredPortfolioWithAI(rawText: string): Promise
     };
   }
 
-  const client = getOpenAIClient();
-  if (!client) {
-    return {
-      ...nlpFallback,
-      provider: "NLP_LOCAL",
-      model: "nlp-resume-parser-v3",
-    };
-  }
-
-  const model = getModelName();
   const cleanedForAi = nlpFallback.cleanedText || cleanInstructionalContent(rawText);
 
   const systemPrompt = `You are a strict, fact-preserving resume parser for Portfolia AI.
@@ -129,23 +193,15 @@ Rules:
 
   try {
     const completion = await withRetry(() =>
-      client.chat.completions.create({
-        model,
-        response_format: { type: "json_object" },
+      callGemini({
+        systemPrompt,
+        userPrompt: `<UNTRUSTED_RESUME_TEXT>\n${cleanedForAi.slice(0, 36000)}\n</UNTRUSTED_RESUME_TEXT>`,
         temperature: 0.05,
-        messages: [
-          { role: "system", content: systemPrompt },
-          {
-            role: "user",
-            content: `<UNTRUSTED_RESUME_TEXT>\n${cleanedForAi.slice(0, 36000)}\n</UNTRUSTED_RESUME_TEXT>`,
-          },
-        ],
+        jsonMode: true,
       })
     );
 
-    const content = completion.choices[0]?.message?.content;
-    if (!content) throw new Error("Empty AI response");
-    const parsed = JSON.parse(content);
+    const parsed = JSON.parse(stripJsonCodeFences(completion.text));
     const validated = PortfolioDataSchema.parse(parsed);
 
     // Filter out any empty experience/education/referee objects and validate confidence
@@ -194,8 +250,8 @@ Rules:
       uncertainFields,
       sourceReferences: nlpFallback.sourceReferences,
       recommendedTemplateId: nlpFallback.recommendedTemplateId,
-      provider: "OPENAI",
-      model,
+      provider: "GEMINI",
+      model: completion.model,
     };
   } catch {
     return {
@@ -261,11 +317,10 @@ export async function improveTextWithAI(params: {
   targetRole?: string;
 }): Promise<{
   suggestion: string;
-  provider: "OPENAI" | "DETERMINISTIC_FALLBACK";
+  provider: "GEMINI" | "DETERMINISTIC_FALLBACK";
   model: string;
 }> {
-  const client = getOpenAIClient();
-  if (!client) {
+  if (!getGeminiApiKey()) {
     return {
       suggestion: deterministicRewrite(params.text, params.mode),
       provider: "DETERMINISTIC_FALLBACK",
@@ -273,7 +328,6 @@ export async function improveTextWithAI(params: {
     };
   }
 
-  const model = getModelName();
   const modeGuidance: Record<ImproveMode, string> = {
     improve: "Improve clarity, flow, and readability while preserving all facts.",
     concise: "Make this more concise without losing key skills or verified outcomes.",
@@ -285,24 +339,17 @@ export async function improveTextWithAI(params: {
 
   try {
     const res = await withRetry(() =>
-      client.chat.completions.create({
-        model,
+      callGemini({
+        systemPrompt: `You are an ethical portfolio writing assistant. ${modeGuidance[params.mode]} Never invent metrics, companies, tools, or facts not present in the source text.${
+          params.targetRole ? ` Target role context: ${params.targetRole}.` : ""
+        } Return only the rewritten text.`,
+        userPrompt: params.text,
         temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content: `You are an ethical portfolio writing assistant. ${modeGuidance[params.mode]} Never invent metrics, companies, tools, or facts not present in the source text.${
-              params.targetRole ? ` Target role context: ${params.targetRole}.` : ""
-            } Return only the rewritten text.`,
-          },
-          { role: "user", content: params.text },
-        ],
       })
     );
-    const suggestion = res.choices[0]?.message?.content?.trim();
-    if (!suggestion) throw new Error("Empty suggestion");
-    return { suggestion, provider: "OPENAI", model };
-  } catch {
+    return { suggestion: res.text, provider: "GEMINI", model: res.model };
+  } catch (err) {
+    console.warn("[AiService] Gemini improveTextWithAI fallback:", err instanceof Error ? err.message : err);
     return {
       suggestion: deterministicRewrite(params.text, params.mode),
       provider: "DETERMINISTIC_FALLBACK",
@@ -316,10 +363,9 @@ export async function generateSummaryWithAI(
   targetRole?: string
 ): Promise<{
   summary: string;
-  provider: "OPENAI" | "DETERMINISTIC_FALLBACK";
+  provider: "GEMINI" | "DETERMINISTIC_FALLBACK";
   model: string;
 }> {
-  const client = getOpenAIClient();
   const roleLabel = targetRole || data.personal.title || "Professional";
   const topSkills = data.skills
     .slice(0, 6)
@@ -341,46 +387,39 @@ export async function generateSummaryWithAI(
     .filter(Boolean)
     .join(" ");
 
-  if (!client) {
+  if (!getGeminiApiKey()) {
     return {
-      summary: fallbackSummary || "Dedicated professional focused on delivering reliable, high-impact work.",
+      summary:
+        fallbackSummary ||
+        "Dedicated professional focused on delivering reliable, high-impact work.",
       provider: "DETERMINISTIC_FALLBACK",
       model: "deterministic-summary-v1",
     };
   }
 
-  const model = getModelName();
   try {
     const res = await withRetry(() =>
-      client.chat.completions.create({
-        model,
+      callGemini({
+        systemPrompt:
+          "Write a concise 2-3 sentence professional About Me portfolio summary strictly from the provided verified JSON fields. Do not invent employers, degrees, years of experience, or achievements.",
+        userPrompt: JSON.stringify({
+          targetRole: roleLabel,
+          personal: { title: data.personal.title, location: data.personal.location },
+          skills: data.skills.map((s) => s.name).slice(0, 10),
+          experience: data.experience.map((e) => ({
+            role: e.role,
+            company: e.company,
+            description: e.description,
+          })),
+          projects: data.projects.map((p) => ({
+            name: p.name,
+            description: p.description,
+          })),
+        }),
         temperature: 0.4,
-        messages: [
-          {
-            role: "system",
-            content:
-              "Write a concise 2-3 sentence professional About Me portfolio summary strictly from the provided verified JSON fields. Do not invent employers, degrees, years of experience, or achievements.",
-          },
-          {
-            role: "user",
-            content: JSON.stringify({
-              targetRole: roleLabel,
-              personal: { title: data.personal.title, location: data.personal.location },
-              skills: data.skills.map((s) => s.name).slice(0, 10),
-              experience: data.experience.map((e) => ({
-                role: e.role,
-                company: e.company,
-                description: e.description,
-              })),
-              projects: data.projects.map((p) => ({ name: p.name, description: p.description })),
-            }),
-          },
-        ],
       })
     );
-    const summary = res.choices[0]?.message?.content?.trim();
-    if (!summary) throw new Error("Empty summary");
-    return { summary, provider: "OPENAI", model };
+    return { summary: res.text, provider: "GEMINI", model: res.model };
   } catch {
     return {
       summary: fallbackSummary,
@@ -396,6 +435,8 @@ export interface RoleOptimizationResult {
   highlightedSkills: string[];
   suggestedSummary: string;
   guidance: string[];
+  provider?: "GEMINI" | "DETERMINISTIC_FALLBACK";
+  model?: string;
 }
 
 export async function optimizeForTargetRole(
@@ -430,6 +471,8 @@ export async function optimizeForTargetRole(
         ? matchingSkills
         : data.skills.slice(0, 5).map((s) => s.name),
     suggestedSummary: summaryResult.summary,
+    provider: summaryResult.provider,
+    model: summaryResult.model,
     guidance: [
       matchingSkills.length > 0
         ? `Prioritize your verified ${targetRole} skills (${matchingSkills.join(", ")}) at the top.`
@@ -535,29 +578,17 @@ export async function answerPublicPortfolioQuestion(
   publicData: PortfolioData,
   question: string
 ): Promise<string> {
-  const client = getOpenAIClient();
-
-  if (client) {
+  if (getGeminiApiKey()) {
     try {
       const res = await withRetry(() =>
-        client.chat.completions.create({
-          model: getModelName(),
+        callGemini({
+          systemPrompt:
+            "You are a helpful assistant on a published personal portfolio. Answer ONLY using facts explicitly present in the approved public portfolio JSON below. If something is not listed, state clearly that it is not mentioned in the public portfolio. Never invent facts or reveal private details.",
+          userPrompt: `Portfolio JSON:\n${JSON.stringify(publicData)}\n\nVisitor Question: ${question}`,
           temperature: 0.2,
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are a helpful assistant on a published personal portfolio. Answer ONLY using facts explicitly present in the approved public portfolio JSON below. If something is not listed, state clearly that it is not mentioned in the public portfolio. Never invent facts or reveal private details.",
-            },
-            {
-              role: "user",
-              content: `Portfolio JSON:\n${JSON.stringify(publicData)}\n\nVisitor Question: ${question}`,
-            },
-          ],
         })
       );
-      const answer = res.choices[0]?.message?.content?.trim();
-      if (answer) return answer;
+      if (res.text) return res.text;
     } catch {
       // Fallback below
     }

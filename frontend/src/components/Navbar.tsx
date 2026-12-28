@@ -11,6 +11,7 @@ import {
   LogOut,
   Settings,
   Plus,
+  Loader2,
 } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
@@ -26,6 +27,7 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
   const router = useRouter();
   const [user, setUser] = useState<NavUser | null | undefined>(initialUser);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     if (initialUser !== undefined) return;
@@ -36,10 +38,16 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
   }, [initialUser, pathname]);
 
   async function handleLogout() {
-    await apiFetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
-    router.push("/");
-    router.refresh();
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      router.push("/");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   const publicLinks = [
@@ -104,10 +112,16 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
               </Link>
               <button
                 onClick={handleLogout}
+                disabled={loggingOut}
                 title="Log out"
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-rose-600"
+                aria-label="Log out"
+                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-rose-600 disabled:opacity-50"
               >
-                <LogOut className="h-4 w-4" />
+                {loggingOut ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="h-4 w-4" />
+                )}
               </button>
             </>
           ) : (
@@ -168,9 +182,11 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-rose-600"
+                  disabled={loggingOut}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-rose-600 disabled:opacity-50"
                 >
-                  Log out
+                  {loggingOut && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  {loggingOut ? "Logging out..." : "Log out"}
                 </button>
               </>
             ) : (

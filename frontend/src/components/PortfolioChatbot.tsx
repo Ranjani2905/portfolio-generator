@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { MessageSquare, Send, X, Sparkles } from "lucide-react";
+import { MessageSquare, Send, X, Sparkles, Loader2 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 
 export function PortfolioChatbot({
@@ -97,7 +97,10 @@ export function PortfolioChatbot({
               </div>
             ))}
             {loading && (
-              <div className="text-xs text-slate-400">Checking portfolio...</div>
+              <div className="inline-flex items-center gap-1.5 text-xs text-slate-400">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-500" />
+                Checking portfolio...
+              </div>
             )}
           </div>
 
@@ -114,9 +117,14 @@ export function PortfolioChatbot({
             <button
               type="submit"
               disabled={loading || !input.trim()}
+              aria-label="Send question"
               className="rounded-lg bg-brand-600 p-2 text-white hover:bg-brand-700 disabled:opacity-50"
             >
-              <Send className="h-4 w-4" />
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
             </button>
           </form>
         </div>

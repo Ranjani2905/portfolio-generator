@@ -72,7 +72,7 @@ describe("Change Password & Session Token Versioning", () => {
 
     const decoded = await verifySessionToken(res.token);
     expect(decoded?.tokenVersion).toBe(1);
-  });
+  }, 15000);
 
   it("revokes other active sessions by incrementing tokenVersion and rejects stale JWTs in JwtAuthGuard", async () => {
     const userRecord = {

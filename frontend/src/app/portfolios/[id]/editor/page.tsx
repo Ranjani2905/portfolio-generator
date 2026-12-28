@@ -23,6 +23,7 @@ import {
   ExternalLink,
   History,
   FileEdit,
+  Loader2,
   X,
 } from "lucide-react";
 import {
@@ -85,6 +86,12 @@ export default function PortfolioEditorPage() {
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [publishModalOpen, setPublishModalOpen] = useState(false);
   const [publishError, setPublishError] = useState("");
+  const [publishing, setPublishing] = useState(false);
+  const [unpublishing, setUnpublishing] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [restoringVersionId, setRestoringVersionId] = useState<string | null>(
+    null
+  );
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -162,8 +169,8 @@ export default function PortfolioEditorPage() {
     setSaveStatus("Unsaved changes");
   }
 
-  async function saveChanges(versionLabel?: string) {
-    if (!data || !settings) return;
+  async function saveChanges(versionLabel?: string): Promise<boolean> {
+    if (!data || !settings || saving) return false;
     setSaving(true);
     setSaveStatus("Saving...");
     try {
@@ -185,8 +192,10 @@ export default function PortfolioEditorPage() {
       if (res.ok) {
         setSaveStatus("All changes saved");
         if (versionLabel) await loadPortfolio();
+        return true;
       } else {
         setSaveStatus("Save failed");
+        return false;
       }
     } finally {
       setSaving(false);
@@ -226,21 +235,29 @@ export default function PortfolioEditorPage() {
   }
 
   async function handleProfileImageUpload(file: File) {
-    if (!data) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("kind", "PROFILE_IMAGE");
-    const res = await apiFetch(`/api/portfolios/${portfolioId}/assets`, {
-      method: "POST",
-      body: fd,
-    });
-    if (res.ok) {
-      const json = await res.json();
-      pushSnapshot();
-      setData({
-        ...data,
-        personal: { ...data.personal, profileImage: resolveAssetUrl(json.url) },
+    if (!data || uploadingImage) return;
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("kind", "PROFILE_IMAGE");
+      const res = await apiFetch(`/api/portfolios/${portfolioId}/assets`, {
+        method: "POST",
+        body: fd,
       });
+      if (res.ok) {
+        const json = await res.json();
+        pushSnapshot();
+        setData({
+          ...data,
+          personal: {
+            ...data.personal,
+            profileImage: resolveAssetUrl(json.url),
+          },
+        });
+      }
+    } finally {
+      setUploadingImage(false);
     }
   }
 
@@ -258,59 +275,80 @@ export default function PortfolioEditorPage() {
   }
 
   async function handlePublish() {
+    if (publishing || saving) return;
     setPublishError("");
-    await saveChanges();
-    const res = await apiFetch(`/api/portfolios/${portfolioId}/publish`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        slug,
-        isPublic: true,
-        approvalGiven: true,
-        seoTitle,
-        seoDescription,
-        showResumeDl,
-        enableChatbot,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setPublishError(json.error || "Unable to publish.");
-      return;
+    setPublishing(true);
+    try {
+      await saveChanges();
+      const res = await apiFetch(`/api/portfolios/${portfolioId}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug,
+          isPublic: true,
+          approvalGiven: true,
+          seoTitle,
+          seoDescription,
+          showResumeDl,
+          enableChatbot,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setPublishError(json.error || "Unable to publish.");
+        return;
+      }
+      setStatus("PUBLISHED");
+      setIsPublic(true);
+      setApprovalGiven(true);
+      setSlug(json.portfolio.slug);
+      setPublishModalOpen(true);
+    } finally {
+      setPublishing(false);
     }
-    setStatus("PUBLISHED");
-    setIsPublic(true);
-    setApprovalGiven(true);
-    setSlug(json.portfolio.slug);
-    setPublishModalOpen(true);
   }
 
   async function handleUnpublish() {
-    const res = await apiFetch(`/api/portfolios/${portfolioId}/unpublish`, {
-      method: "POST",
-    });
-    if (res.ok) {
-      setStatus("DRAFT");
-      setIsPublic(false);
+    if (unpublishing) return;
+    setUnpublishing(true);
+    try {
+      const res = await apiFetch(`/api/portfolios/${portfolioId}/unpublish`, {
+        method: "POST",
+      });
+      if (res.ok) {
+        setStatus("DRAFT");
+        setIsPublic(false);
+      }
+    } finally {
+      setUnpublishing(false);
     }
   }
 
   async function restoreVersion(versionId: string) {
-    const res = await apiFetch(`/api/portfolios/${portfolioId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ restoreVersionId: versionId }),
-    });
-    if (res.ok) {
-      await loadPortfolio();
-      setSaveStatus("Restored saved version");
+    if (restoringVersionId) return;
+    setRestoringVersionId(versionId);
+    try {
+      const res = await apiFetch(`/api/portfolios/${portfolioId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ restoreVersionId: versionId }),
+      });
+      if (res.ok) {
+        await loadPortfolio();
+        setSaveStatus("Restored saved version");
+      }
+    } finally {
+      setRestoringVersionId(null);
     }
   }
 
   if (loading || !data || !settings) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500">
-        Loading Portfolio Editor...
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-600">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-7 w-7 animate-spin text-brand-600" />
+          <span className="text-sm font-semibold">Loading Portfolio Editor...</span>
+        </div>
       </div>
     );
   }
@@ -400,18 +438,31 @@ export default function PortfolioEditorPage() {
           </button>
           <button
             onClick={() => saveChanges("Manual Snapshot")}
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            disabled={saving || publishing}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
-            <Save className="h-3.5 w-3.5" />
-            Save
+            {saving ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Save className="h-3.5 w-3.5" />
+            )}
+            {saving ? "Saving..." : "Save"}
           </button>
           <button
             onClick={handlePublish}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+            disabled={publishing || saving}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
           >
-            <Globe className="h-3.5 w-3.5" />
-            {status === "PUBLISHED" ? "Update Live" : "Publish"}
+            {publishing ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Globe className="h-3.5 w-3.5" />
+            )}
+            {publishing
+              ? "Publishing..."
+              : status === "PUBLISHED"
+                ? "Update Live"
+                : "Publish"}
           </button>
         </div>
       </header>
@@ -532,11 +583,16 @@ export default function PortfolioEditorPage() {
               />
               <button
                 type="button"
+                disabled={uploadingImage}
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                <Upload className="h-3.5 w-3.5" />
-                Upload Profile Image
+                {uploadingImage ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Upload className="h-3.5 w-3.5" />
+                )}
+                {uploadingImage ? "Uploading..." : "Upload Profile Image"}
               </button>
             </div>
           </div>
@@ -739,9 +795,15 @@ export default function PortfolioEditorPage() {
               <button
                 type="button"
                 onClick={handlePublish}
-                className="w-full rounded-xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700"
+                disabled={publishing || saving}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
               >
-                {status === "PUBLISHED" ? "Save & Republish" : "Publish Portfolio"}
+                {publishing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                {publishing
+                  ? "Publishing..."
+                  : status === "PUBLISHED"
+                    ? "Save & Republish"
+                    : "Publish Portfolio"}
               </button>
 
               {status === "PUBLISHED" && (
@@ -757,9 +819,13 @@ export default function PortfolioEditorPage() {
                     <button
                       type="button"
                       onClick={handleUnpublish}
-                      className="rounded-xl border border-slate-300 px-3 py-2 text-slate-600 hover:bg-slate-50"
+                      disabled={unpublishing}
+                      className="inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                     >
-                      Unpublish
+                      {unpublishing && (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      )}
+                      {unpublishing ? "Unpublishing..." : "Unpublish"}
                     </button>
                   </div>
 
@@ -814,10 +880,16 @@ export default function PortfolioEditorPage() {
                     </div>
                     <button
                       type="button"
+                      disabled={Boolean(restoringVersionId)}
                       onClick={() => restoreVersion(v.id)}
-                      className="mt-1 text-brand-600 font-semibold hover:underline"
+                      className="mt-1 inline-flex items-center gap-1 text-brand-600 font-semibold hover:underline disabled:opacity-50"
                     >
-                      Restore this version
+                      {restoringVersionId === v.id && (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      )}
+                      {restoringVersionId === v.id
+                        ? "Restoring..."
+                        : "Restore this version"}
                     </button>
                   </div>
                 ))
