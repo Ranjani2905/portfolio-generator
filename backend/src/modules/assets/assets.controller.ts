@@ -62,7 +62,17 @@ export class AssetsController {
     }
 
     try {
-      const buffer = await readPrivateFile("assets", asset.storedName);
+      let buffer: Buffer;
+      try {
+        buffer = await readPrivateFile("assets", asset.storedName);
+      } catch {
+        if (!asset.fileData) {
+          throw new Error("Asset file missing");
+        }
+        buffer = Buffer.isBuffer(asset.fileData)
+          ? asset.fileData
+          : Buffer.from(asset.fileData);
+      }
       res.setHeader("Content-Type", asset.mimeType);
       res.setHeader("Cache-Control", "public, max-age=86400");
       res.send(buffer);

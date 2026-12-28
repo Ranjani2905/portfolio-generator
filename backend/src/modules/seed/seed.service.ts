@@ -31,6 +31,13 @@ export class SeedService implements OnModuleInit {
   async onModuleInit() {
     if (process.env.SKIP_AUTO_SEED === "true") return;
     try {
+      const [templateCount, demoPortfolio] = await Promise.all([
+        this.templateModel.countDocuments(),
+        this.portfolioModel.findOne({ slug: "aarav-mehta" }).select("_id"),
+      ]);
+      if (templateCount >= TEMPLATES_CATALOG.length && demoPortfolio) {
+        return;
+      }
       await this.seedDatabase();
     } catch (err) {
       this.logger.warn(

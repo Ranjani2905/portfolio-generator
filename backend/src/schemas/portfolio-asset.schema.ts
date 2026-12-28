@@ -13,6 +13,7 @@ export type PortfolioAssetDocument = HydratedDocument<PortfolioAsset>;
       ret.userId = ret.userId ? String(ret.userId) : undefined;
       ret.portfolioId = ret.portfolioId ? String(ret.portfolioId) : null;
       delete ret.__v;
+      delete ret.fileData;
       return ret;
     },
   },
@@ -38,6 +39,9 @@ export class PortfolioAsset {
 
   @Prop({ type: Number, required: true })
   fileSize!: number;
+
+  @Prop({ type: Buffer, default: null })
+  fileData?: Buffer | null;
 
   createdAt?: Date;
 }

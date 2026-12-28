@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import crypto from "crypto";
 
@@ -18,7 +19,9 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/webp",
 ]);
 
-const STORAGE_ROOT = path.join(process.cwd(), "storage", "uploads");
+const STORAGE_ROOT = process.env.VERCEL
+  ? path.join(os.tmpdir(), "portfolia-storage", "uploads")
+  : path.join(process.cwd(), "storage", "uploads");
 
 export type DetectedFileKind = "PDF" | "DOCX" | "PNG" | "JPEG" | "WEBP" | "UNKNOWN";
 

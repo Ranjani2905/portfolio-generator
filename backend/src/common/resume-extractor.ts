@@ -1,3 +1,4 @@
+import os from "os";
 import mammoth from "mammoth";
 import type { DetectedFileKind } from "./storage";
 
@@ -99,7 +100,8 @@ export function evaluateAtsCompatibility(
 async function runImageOcrBatch(buffers: Buffer[]): Promise<string[]> {
   if (buffers.length === 0) return [];
   const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker("eng");
+  const cachePath = process.env.VERCEL ? os.tmpdir() : process.cwd();
+  const worker = await createWorker("eng", 1, { cachePath });
   const results: string[] = [];
   try {
     for (const buffer of buffers) {

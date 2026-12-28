@@ -528,6 +528,7 @@ export class PortfoliosService {
       storedName: saved.storedName,
       mimeType: file.mimetype || "image/png",
       fileSize: file.buffer.length,
+      fileData: file.buffer,
     });
 
     const assetId = asset._id.toString();

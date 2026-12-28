@@ -12,6 +12,7 @@ export type ResumeDocument = HydratedDocument<Resume>;
       ret.id = String(ret._id);
       ret.userId = ret.userId ? String(ret.userId) : undefined;
       delete ret.__v;
+      delete ret.fileData;
       return ret;
     },
   },
@@ -49,6 +50,9 @@ export class Resume {
 
   @Prop({ type: Number, default: 1 })
   version!: number;
+
+  @Prop({ type: Buffer, default: null })
+  fileData?: Buffer | null;
 
   createdAt?: Date;
   updatedAt?: Date;

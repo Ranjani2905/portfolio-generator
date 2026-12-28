@@ -126,6 +126,7 @@ export class ResumesService {
       status: "UPLOADED",
       consentGiven: true,
       version: existingCount + 1,
+      fileData: file.buffer,
     });
 
     return { resume: resume.toJSON(), detectedKind: validation.kind };
@@ -199,7 +200,17 @@ export class ResumesService {
           ats: evaluateAtsCompatibility(cachedRawText, cachedMethod),
         };
       } else {
-        const buffer = await readPrivateFile("resumes", resume.storedName);
+        let buffer: Buffer;
+        try {
+          buffer = await readPrivateFile("resumes", resume.storedName);
+        } catch {
+          if (!resume.fileData) {
+            throw new Error("Uploaded resume file could not be located.");
+          }
+          buffer = Buffer.isBuffer(resume.fileData)
+            ? resume.fileData
+            : Buffer.from(resume.fileData);
+        }
         const kind = detectMagicBytes(buffer);
         if (kind === "UNKNOWN" || kind === "WEBP") {
           throw new Error("Unsupported or corrupted resume file format.");
