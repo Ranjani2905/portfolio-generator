@@ -9,8 +9,10 @@ import {
   Post,
   Query,
   Req,
+  ServiceUnavailableException,
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
+import { Throttle } from "@nestjs/throttler";
 import { Model, Types } from "mongoose";
 import crypto from "crypto";
 import type { Request } from "express";
@@ -20,12 +22,14 @@ import {
   PortfolioAnalytics,
   PortfolioAnalyticsDocument,
 } from "@/schemas/portfolio-analytics.schema";
+import { User, UserDocument } from "@/schemas/user.schema";
 import {
   PortfolioDataSchema,
   PortfolioSettingsSchema,
   sanitizeForPublicPortfolio,
 } from "@/common/portfolio-schema";
 import { answerPublicPortfolioQuestion } from "@/common/ai-service";
+import { sendPortfolioContactEmail } from "@/common/email-service";
 import { slugify } from "@/common/auth-helpers";
 
 const EventSchema = z.object({
@@ -44,13 +48,26 @@ const ChatSchema = z.object({
   question: z.string().trim().min(2).max(400),
 });
 
+const ContactInquirySchema = z.object({
+  senderName: z.string().trim().min(2, "Your name is required").max(80),
+  senderEmail: z.string().trim().email("Please enter a valid email address"),
+  subject: z.string().trim().min(2, "Subject is required").max(120),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Message must be at least 10 characters")
+    .max(2000),
+});
+
 @Controller("public/portfolios")
 export class PublicController {
   constructor(
     @InjectModel(Portfolio.name)
     private portfolioModel: Model<PortfolioDocument>,
     @InjectModel(PortfolioAnalytics.name)
-    private analyticsModel: Model<PortfolioAnalyticsDocument>
+    private analyticsModel: Model<PortfolioAnalyticsDocument>,
+    @InjectModel(User.name)
+    private userModel: Model<UserDocument>
   ) {}
 
   @Get("check-slug")
@@ -157,7 +174,19 @@ export class PublicController {
 
   @Post(":slug/chatbot")
   @HttpCode(200)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
   async chatbot(@Param("slug") slug: string, @Body() body: unknown) {
+    return this.handleChatbot(slug, body);
+  }
+
+  @Post(":slug/chat")
+  @HttpCode(200)
+  @Throttle({ default: { limit: 15, ttl: 60_000 } })
+  async chat(@Param("slug") slug: string, @Body() body: unknown) {
+    return this.handleChatbot(slug, body);
+  }
+
+  private async handleChatbot(slug: string, body: unknown) {
     const portfolio = await this.portfolioModel.findOne({ slug });
     if (
       !portfolio ||
@@ -205,5 +234,62 @@ export class PublicController {
     });
 
     return { answer };
+  }
+
+  @Post(":slug/contact")
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  async sendContactMessage(
+    @Param("slug") slug: string,
+    @Body() body: unknown
+  ) {
+    const portfolio = await this.portfolioModel.findOne({ slug });
+    if (!portfolio || portfolio.status !== "PUBLISHED" || !portfolio.isPublic) {
+      throw new NotFoundException({ error: "Portfolio not found or private" });
+    }
+
+    const parsed = ContactInquirySchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        error: parsed.error.errors[0]?.message || "Invalid contact form input",
+      });
+    }
+
+    const owner = await this.userModel
+      .findById(portfolio.userId)
+      .select("email name");
+    if (!owner?.email) {
+      throw new NotFoundException({ error: "Portfolio owner not found" });
+    }
+
+    try {
+      await sendPortfolioContactEmail({
+        toOwnerEmail: owner.email,
+        ownerName: owner.name,
+        portfolioTitle: portfolio.title,
+        portfolioSlug: portfolio.slug,
+        senderName: parsed.data.senderName,
+        senderEmail: parsed.data.senderEmail,
+        subject: parsed.data.subject,
+        message: parsed.data.message,
+      });
+    } catch (err) {
+      console.error("[PublicController] Failed to deliver contact inquiry:", err);
+      throw new ServiceUnavailableException({
+        error:
+          "Unable to send message right now. Please try another contact link.",
+      });
+    }
+
+    await this.analyticsModel.create({
+      portfolioId: portfolio._id,
+      eventType: "CONTACT_CLICK",
+      targetItem: "contact_form",
+    });
+
+    return {
+      sent: true,
+      message: "Your message has been delivered to the portfolio owner.",
+    };
   }
 }

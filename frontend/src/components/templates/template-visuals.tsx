@@ -40,6 +40,7 @@ import type {
   SkillItem,
 } from "@/lib/portfolio-schema";
 import { AnimatedProgressBar, DoodleFloat, InteractiveCard } from "./motion-helpers";
+import { EducationSubjectsList } from "./OptionalPortfolioSections";
 
 export type TemplateVisualVariant =
   | "minimal"
@@ -530,7 +531,12 @@ export function EducationShowcaseGrid({
   return (
     <div className={education.length >= 3 ? "tpl-grid-3" : "tpl-grid-2"}>
       {education.map((edu, i) => {
-        const period = [edu.startDate, edu.endDate].filter(Boolean).join(" – ");
+        const period = [
+          edu.startDate,
+          edu.endDate || (edu.current ? "Present" : ""),
+        ]
+          .filter(Boolean)
+          .join(" – ");
         const isPrimary = i === 0;
         return (
           <InteractiveCard key={edu.id} index={i}>
@@ -593,6 +599,11 @@ export function EducationShowcaseGrid({
                     {edu.description}
                   </p>
                 )}
+                <EducationSubjectsList
+                  subjects={edu.subjects}
+                  accentColor={accentColor}
+                  isDark={isDark}
+                />
               </div>
 
               {period && (

@@ -362,4 +362,103 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
     expect(screen.getByText("Plate No. 01")).toBeInTheDocument();
     u6();
   });
+
+  it("omits optional sections when unpopulated across Student, Minimal, and Timeline templates", () => {
+    for (const id of ["student-fresher", "minimal-professional", "timeline"]) {
+      const tpl = TEMPLATES_CATALOG.find((t) => t.id === id)!;
+      const { unmount } = render(
+        <PortfolioRenderer
+          templateId={tpl.id}
+          data={SAMPLE_PORTFOLIO_DATA}
+          settings={tpl.defaultConfig}
+        />
+      );
+      expect(screen.queryByText("Volunteer Experience")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Languages" })
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText("Interests & Hobbies")).not.toBeInTheDocument();
+      expect(screen.queryByText("Relevant Subjects")).not.toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it.each(
+    TEMPLATES_CATALOG.filter((t) =>
+      ["student-fresher", "minimal-professional", "timeline"].includes(t.id)
+    )
+  )(
+    "renders languages, volunteer, leadership, interests, and subjects when populated in '$name'",
+    (tpl) => {
+      const enriched = {
+        ...SAMPLE_PORTFOLIO_DATA,
+        education: [
+          {
+            ...SAMPLE_PORTFOLIO_DATA.education[0],
+            current: true,
+            endDate: "",
+            subjects: ["Algorithms & Data Structures", "Linear Algebra"],
+          },
+        ],
+        leadership: [
+          {
+            id: "lead-1",
+            organization: "Park Hill Soccer Club",
+            position: "Junior Team Captain & Umpire",
+            startDate: "2023",
+            endDate: "",
+            current: true,
+            description: "Coordinated weekly youth fixtures and mentored U-14 players.",
+          },
+        ],
+        volunteer: [
+          {
+            id: "vol-1",
+            organization: "City Food Bank",
+            role: "Logistics Coordinator",
+            startDate: "2022",
+            endDate: "2024",
+            current: false,
+            responsibilities: ["Managed weekend pantry distribution schedules"],
+            description: "",
+          },
+        ],
+        languages: [
+          { id: "lang-1", name: "English", proficiency: "Native" },
+          { id: "lang-2", name: "Spanish", proficiency: "Professional" },
+        ],
+        interests: [
+          { id: "int-1", name: "Trail Running", description: "" },
+          { id: "int-2", name: "Open Hardware", description: "Building RISC-V kits" },
+        ],
+      };
+
+      const { unmount } = render(
+        <PortfolioRenderer
+          templateId={tpl.id}
+          data={enriched}
+          settings={tpl.defaultConfig}
+        />
+      );
+
+      expect(screen.getByText("Relevant Subjects")).toBeInTheDocument();
+      expect(screen.getByText("Algorithms & Data Structures")).toBeInTheDocument();
+      expect(screen.getByText("Leadership Roles")).toBeInTheDocument();
+      expect(screen.getByText(/Junior Team Captain & Umpire/)).toBeInTheDocument();
+      expect(screen.getByText("Volunteer Experience")).toBeInTheDocument();
+      expect(screen.getByText(/Logistics Coordinator/)).toBeInTheDocument();
+      expect(
+        screen.getByText("Managed weekend pantry distribution schedules")
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "Languages" })
+      ).toBeInTheDocument();
+      expect(screen.getByText("Spanish")).toBeInTheDocument();
+      expect(screen.getByText("Professional")).toBeInTheDocument();
+      expect(screen.getByText("Interests & Hobbies")).toBeInTheDocument();
+      expect(screen.getByText("Trail Running")).toBeInTheDocument();
+      expect(screen.getByText("Building RISC-V kits")).toBeInTheDocument();
+      unmount();
+    }
+  );
 });

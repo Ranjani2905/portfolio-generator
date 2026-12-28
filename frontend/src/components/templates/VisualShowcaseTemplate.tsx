@@ -35,6 +35,10 @@ import {
   SpotlightCircularSkillGrid,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const GALLERY_NAV_LABELS: Record<string, string> = {
   projects: "Exhibition",
@@ -704,19 +708,27 @@ export function VisualShowcaseTemplate({
                   {data.education.map((edu) => (
                     <div
                       key={edu.id}
-                      className="py-3.5 flex flex-wrap items-center justify-between gap-2"
+                      className="py-3.5"
                     >
-                      <div>
-                        <span className={`font-bold text-sm ${headingCls}`}>
-                          {edu.institution}
-                        </span>
-                        <span className={`ml-2 text-xs ${bodyCls}`}>
-                          {[edu.degree, edu.field, edu.grade].filter(Boolean).join(" · ")}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className={`font-bold text-sm ${headingCls}`}>
+                            {edu.institution}
+                          </span>
+                          <span className={`ml-2 text-xs ${bodyCls}`}>
+                            {[edu.degree, edu.field, edu.grade].filter(Boolean).join(" · ")}
+                          </span>
+                        </div>
+                        <span className={`font-mono text-xs ${mutedCls}`}>
+                          {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")].filter(Boolean).join(" – ")}
                         </span>
                       </div>
-                      <span className={`font-mono text-xs ${mutedCls}`}>
-                        {[edu.startDate, edu.endDate].filter(Boolean).join(" – ")}
-                      </span>
+                      <EducationSubjectsList
+                        subjects={edu.subjects}
+                        accentColor={accent}
+                        isDark={isDark}
+                        className="mt-2"
+                      />
                     </div>
                   ))}
                 </div>
@@ -758,23 +770,49 @@ export function VisualShowcaseTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div
-                className={`border-t pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${borderCls}`}
-              >
-                <p className={`text-base font-medium ${headingCls}`}>
-                  {data.contact.headline ||
-                    "Available for commissions & creative roles."}
-                </p>
-                <ContactBadges
-                  data={data}
-                  onTrackEvent={onTrackEvent}
-                  dark={isDark}
-                />
-              </div>
-            </TemplateSectionReveal>
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="cards"
+                cardClassName={cardCls}
+                headingClassName={headingCls}
+                bodyClassName={bodyCls}
+                mutedClassName={mutedCls}
+                borderClassName={borderCls}
+              />
+              <TemplateSectionReveal id="contact">
+                <div
+                  className={`border-t pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${borderCls}`}
+                >
+                  <p className={`text-base font-medium ${headingCls}`}>
+                    {data.contact.headline ||
+                      "Available for commissions & creative roles."}
+                  </p>
+                  <ContactBadges
+                    data={data}
+                    onTrackEvent={onTrackEvent}
+                    dark={isDark}
+                  />
+                </div>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDark}
+            layout="cards"
+            cardClassName={cardCls}
+            headingClassName={headingCls}
+            bodyClassName={bodyCls}
+            mutedClassName={mutedCls}
+            borderClassName={borderCls}
+          />
+        )}
       </main>
     </div>
   );

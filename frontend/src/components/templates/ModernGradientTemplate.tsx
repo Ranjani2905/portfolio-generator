@@ -36,6 +36,10 @@ import {
   SkillGlyph,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const GRADIENT_NAV_LABELS: Record<string, string> = {
   summary: "Overview",
@@ -620,8 +624,13 @@ export function ModernGradientTemplate({
                           {[edu.degree, edu.field].filter(Boolean).join(" · ")}
                         </div>
                         <div className={`text-xs mt-2 ${mutedCls}`}>
-                          {[edu.startDate, edu.endDate].filter(Boolean).join(" – ")}
+                          {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")].filter(Boolean).join(" – ")}
                         </div>
+                        <EducationSubjectsList
+                          subjects={edu.subjects}
+                          accentColor={accent}
+                          isDark={isDark}
+                        />
                       </InteractiveCard>
                     ))}
                   </div>
@@ -683,29 +692,53 @@ export function ModernGradientTemplate({
             }
 
             return (
-              <TemplateSectionReveal key={key} id="contact">
-                <div
-                  className={`rounded-3xl p-7 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardCls}`}
-                >
-                  <div>
-                    <h2 className={`font-bold text-lg ${headingCls}`}>
-                      {data.contact.headline || "Ready to collaborate?"}
-                    </h2>
-                    {data.contact.availability && (
-                      <p className={`text-sm ${mutedCls}`}>
-                        {data.contact.availability}
-                      </p>
-                    )}
+              <React.Fragment key={key}>
+                <OptionalPortfolioSections
+                  data={data}
+                  accentColor={accent}
+                  isDark={isDark}
+                  layout="cards"
+                  cardClassName={cardCls}
+                  headingClassName={headingCls}
+                  bodyClassName={bodyCls}
+                  mutedClassName={mutedCls}
+                />
+                <TemplateSectionReveal id="contact">
+                  <div
+                    className={`rounded-3xl p-7 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardCls}`}
+                  >
+                    <div>
+                      <h2 className={`font-bold text-lg ${headingCls}`}>
+                        {data.contact.headline || "Ready to collaborate?"}
+                      </h2>
+                      {data.contact.availability && (
+                        <p className={`text-sm ${mutedCls}`}>
+                          {data.contact.availability}
+                        </p>
+                      )}
+                    </div>
+                    <ContactBadges
+                      data={data}
+                      onTrackEvent={onTrackEvent}
+                      dark={isDark}
+                    />
                   </div>
-                  <ContactBadges
-                    data={data}
-                    onTrackEvent={onTrackEvent}
-                    dark={isDark}
-                  />
-                </div>
-              </TemplateSectionReveal>
+                </TemplateSectionReveal>
+              </React.Fragment>
             );
           })}
+          {!sections.includes("contact") && (
+            <OptionalPortfolioSections
+              data={data}
+              accentColor={accent}
+              isDark={isDark}
+              layout="cards"
+              cardClassName={cardCls}
+              headingClassName={headingCls}
+              bodyClassName={bodyCls}
+              mutedClassName={mutedCls}
+            />
+          )}
         </main>
       </div>
     </div>

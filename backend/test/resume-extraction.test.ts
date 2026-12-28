@@ -4,8 +4,11 @@ import { ResumesService } from "@/modules/resumes/resumes.service";
 import { PortfolioDataSchema } from "@/common/portfolio-schema";
 import {
   cleanInstructionalContent,
+  estimateSkewAngleDeg,
   evaluateAtsCompatibility,
   extractResumeText,
+  preprocessScannedImagePixels,
+  rawPixelImageToBmp,
   reconstructPdfPageLines,
 } from "@/common/resume-extractor";
 import { parseResumeWithNlp } from "@/common/nlp-resume-parser";
@@ -518,5 +521,68 @@ describe("ResumesService Pipeline Integration & Caching", () => {
     expect(savedPortfolio.personal.name).toBe("Hayden Smith");
     expect(savedPortfolio.referees).toHaveLength(2);
     expect(savedPortfolio.leadership).toHaveLength(2);
+  });
+});
+
+describe("Scanned PDF Image Preprocessing (Grayscale, Contrast & Deskew)", () => {
+  it("converts RGBA to grayscale, upscales low-DPI scans, and stretches contrast", () => {
+    const w = 160;
+    const h = 100;
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    // Low-contrast dim background (195) with faint gray text stripes (115)
+    for (let y = 0; y < h; y++) {
+      const isLine = y % 20 >= 8 && y % 20 <= 11;
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        const val = isLine && x >= 15 && x <= 145 ? 115 : 195;
+        rgba[idx] = val;
+        rgba[idx + 1] = val;
+        rgba[idx + 2] = val;
+        rgba[idx + 3] = 255;
+      }
+    }
+
+    const out = preprocessScannedImagePixels(rgba, w, h, 4);
+    expect(out.channels).toBe(1);
+    expect(out.upscaled).toBe(true);
+    expect(out.width).toBe(320);
+    expect(out.height).toBe(200);
+    expect(out.skewAngleDeg).toBe(0);
+
+    // Background normalized near 255 and ink darkened near 0
+    expect(out.data[0]).toBeGreaterThanOrEqual(245);
+    // Center of upscaled stripe (y=19, x=80)
+    expect(out.data[19 * out.width + 80]).toBeLessThanOrEqual(25);
+
+    const bmp = rawPixelImageToBmp(out.data, out.width, out.height, out.channels);
+    expect(bmp.subarray(0, 2).toString("ascii")).toBe("BM");
+  });
+
+  it("estimates skew angle on tilted text lines and deskews them back to horizontal", () => {
+    const w = 240;
+    const h = 160;
+    const gray = new Uint8ClampedArray(w * h).fill(250);
+    const slope = Math.tan((3.5 * Math.PI) / 180);
+
+    // Draw 5 parallel text lines tilted down by +3.5 degrees
+    for (const baseRow of [30, 55, 80, 105, 130]) {
+      for (let x = 25; x < w - 25; x++) {
+        const yCenter = Math.round(baseRow + (x - w / 2) * slope);
+        for (let dy = -1; dy <= 1; dy++) {
+          const y = yCenter + dy;
+          if (y >= 0 && y < h) {
+            gray[y * w + x] = 20;
+          }
+        }
+      }
+    }
+
+    const out = preprocessScannedImagePixels(gray, w, h, 1);
+    expect(out.skewAngleDeg).toBeLessThan(-2);
+    expect(out.skewAngleDeg).toBeGreaterThan(-5);
+
+    // After deskewing, residual skew should be near 0 degrees
+    const residualSkew = estimateSkewAngleDeg(out.data, out.width, out.height);
+    expect(Math.abs(residualSkew)).toBeLessThanOrEqual(1);
   });
 });

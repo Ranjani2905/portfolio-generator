@@ -28,6 +28,10 @@ import {
   TemplateSectionReveal,
 } from "./motion-helpers";
 import { ThemeDoodleBackdrop } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const EDITORIAL_SECTION_NAMES: Record<string, string> = {
   summary: "Profile Note",
@@ -440,14 +444,24 @@ export function EditorialStyleTemplate({
                     <div className={`divide-y font-sans text-sm ${borderCls} ${bodyCls}`}>
                       {key === "education" &&
                         data.education.map((e) => (
-                          <div key={e.id} className="py-3 first:pt-0 flex flex-wrap justify-between gap-2">
-                            <span>
-                              <strong className={headingCls}>{e.institution}</strong> —{" "}
-                              {[e.degree, e.field, e.grade].filter(Boolean).join(", ")}
-                            </span>
-                            <span className={`text-xs ${mutedCls}`}>
-                              {[e.startDate, e.endDate].filter(Boolean).join(" – ")}
-                            </span>
+                          <div key={e.id} className="py-3 first:pt-0">
+                            <div className="flex flex-wrap justify-between gap-2">
+                              <span>
+                                <strong className={headingCls}>{e.institution}</strong> —{" "}
+                                {[e.degree, e.field, e.grade].filter(Boolean).join(", ")}
+                              </span>
+                              <span className={`text-xs ${mutedCls}`}>
+                                {[e.startDate, e.endDate || (e.current ? "Present" : "")]
+                                  .filter(Boolean)
+                                  .join(" – ")}
+                              </span>
+                            </div>
+                            <EducationSubjectsList
+                              subjects={e.subjects}
+                              accentColor={accent}
+                              isDark={isDark}
+                              className="mt-2"
+                            />
                           </div>
                         ))}
                       {key === "certifications" &&
@@ -471,22 +485,46 @@ export function EditorialStyleTemplate({
             }
 
             return (
-              <TemplateSectionReveal key={key} id="contact">
-                <div
-                  className={`border-t-2 pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans ${strongBorderCls}`}
-                >
-                  <span className="text-base font-bold">
-                    {data.contact.headline || "Inquiries & Correspondence"}
-                  </span>
-                  <ContactBadges
-                    data={data}
-                    onTrackEvent={onTrackEvent}
-                    dark={isDark}
-                  />
-                </div>
-              </TemplateSectionReveal>
+              <React.Fragment key={key}>
+                <OptionalPortfolioSections
+                  data={data}
+                  accentColor={accent}
+                  isDark={isDark}
+                  layout="split"
+                  headingClassName={headingCls}
+                  bodyClassName={bodyCls}
+                  mutedClassName={mutedCls}
+                  borderClassName={borderCls}
+                />
+                <TemplateSectionReveal id="contact">
+                  <div
+                    className={`border-t-2 pt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans ${strongBorderCls}`}
+                  >
+                    <span className="text-base font-bold">
+                      {data.contact.headline || "Inquiries & Correspondence"}
+                    </span>
+                    <ContactBadges
+                      data={data}
+                      onTrackEvent={onTrackEvent}
+                      dark={isDark}
+                    />
+                  </div>
+                </TemplateSectionReveal>
+              </React.Fragment>
             );
           })}
+          {!sections.includes("contact") && (
+            <OptionalPortfolioSections
+              data={data}
+              accentColor={accent}
+              isDark={isDark}
+              layout="split"
+              headingClassName={headingCls}
+              bodyClassName={bodyCls}
+              mutedClassName={mutedCls}
+              borderClassName={borderCls}
+            />
+          )}
         </main>
       </div>
     </div>

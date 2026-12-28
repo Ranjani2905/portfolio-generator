@@ -12,6 +12,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { Throttle } from "@nestjs/throttler";
 import { memoryStorage } from "multer";
 import {
   AuthenticatedRequest,
@@ -30,6 +31,7 @@ export class ResumesController {
   }
 
   @Post("upload")
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseInterceptors(
     FileInterceptor("file", {
       storage: memoryStorage(),

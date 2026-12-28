@@ -67,7 +67,11 @@ export async function apiFetch(
   if (path === "/api/auth/logout" && res.ok) {
     setStoredAuthToken(null);
   } else if (
-    (path === "/api/auth/login" || path === "/api/auth/register") &&
+    (path === "/api/auth/login" ||
+      path === "/api/auth/register" ||
+      path === "/api/auth/change-password" ||
+      path === "/api/auth/logout-all" ||
+      path === "/api/auth/confirm-email-change") &&
     res.ok
   ) {
     try {

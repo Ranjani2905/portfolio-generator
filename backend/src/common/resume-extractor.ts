@@ -241,6 +241,375 @@ export function cleanInstructionalContent(rawText: string): string {
     .trim();
 }
 
+export interface PreprocessedImage {
+  data: Uint8ClampedArray;
+  width: number;
+  height: number;
+  channels: 1;
+  skewAngleDeg: number;
+  upscaled: boolean;
+}
+
+function toGrayscaleLuma(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  channels: 1 | 3 | 4
+): Uint8ClampedArray {
+  const count = width * height;
+  const gray = new Uint8ClampedArray(count);
+
+  if (channels === 1) {
+    for (let i = 0; i < count; i++) {
+      gray[i] = data[i] ?? 255;
+    }
+    return gray;
+  }
+
+  for (let i = 0; i < count; i++) {
+    const idx = i * channels;
+    const r = data[idx] ?? 255;
+    const g = data[idx + 1] ?? 255;
+    const b = data[idx + 2] ?? 255;
+    gray[i] = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+  }
+  return gray;
+}
+
+function upscaleGrayscale2x(
+  src: Uint8ClampedArray,
+  width: number,
+  height: number
+): { data: Uint8ClampedArray; width: number; height: number } {
+  const dstW = width * 2;
+  const dstH = height * 2;
+  const dst = new Uint8ClampedArray(dstW * dstH);
+
+  for (let y = 0; y < dstH; y++) {
+    const sy = Math.min(height - 1, y * 0.5);
+    const y0 = Math.floor(sy);
+    const y1 = Math.min(height - 1, y0 + 1);
+    const fy = sy - y0;
+
+    for (let x = 0; x < dstW; x++) {
+      const sx = Math.min(width - 1, x * 0.5);
+      const x0 = Math.floor(sx);
+      const x1 = Math.min(width - 1, x0 + 1);
+      const fx = sx - x0;
+
+      const v00 = src[y0 * width + x0];
+      const v10 = src[y0 * width + x1];
+      const v01 = src[y1 * width + x0];
+      const v11 = src[y1 * width + x1];
+
+      const top = v00 + (v10 - v00) * fx;
+      const bot = v01 + (v11 - v01) * fx;
+      dst[y * dstW + x] = Math.round(top + (bot - top) * fy);
+    }
+  }
+
+  return { data: dst, width: dstW, height: dstH };
+}
+
+function normalizeContrastAndSharpen(
+  gray: Uint8ClampedArray,
+  width: number,
+  height: number
+): Uint8ClampedArray {
+  const total = width * height;
+  if (total === 0) return gray;
+
+  // Invert dark-background scans so text is dark-on-light for Tesseract
+  let sum = 0;
+  for (let i = 0; i < total; i++) sum += gray[i];
+  const mean = sum / total;
+  const working = new Uint8ClampedArray(total);
+  if (mean < 75) {
+    for (let i = 0; i < total; i++) working[i] = 255 - gray[i];
+  } else {
+    working.set(gray);
+  }
+
+  // Compute 2nd and 98th percentile bounds for robust contrast stretching
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < total; i++) hist[working[i]]++;
+
+  const lowTarget = Math.floor(total * 0.02);
+  const highTarget = Math.floor(total * 0.98);
+  let acc = 0;
+  let pLow = 0;
+  let pHigh = 255;
+
+  for (let v = 0; v < 256; v++) {
+    acc += hist[v];
+    if (acc >= lowTarget) {
+      pLow = v;
+      break;
+    }
+  }
+  acc = 0;
+  for (let v = 0; v < 256; v++) {
+    acc += hist[v];
+    if (acc >= highTarget) {
+      pHigh = v;
+      break;
+    }
+  }
+
+  const stretched = new Uint8ClampedArray(total);
+  const span = pHigh - pLow;
+  if (span < 12) {
+    stretched.set(working);
+  } else {
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) {
+      const norm = Math.max(0, Math.min(1, (v - pLow) / span));
+      // Mild gamma push darkens faint low-DPI ink while keeping paper background clean white
+      const boosted = Math.pow(norm, 1.12);
+      lut[v] = Math.round(boosted * 255);
+    }
+    for (let i = 0; i < total; i++) {
+      stretched[i] = lut[working[i]];
+    }
+  }
+
+  if (width < 3 || height < 3) return stretched;
+
+  // Light 3x3 unsharp pass to crisp blurry low-DPI glyph edges
+  const out = new Uint8ClampedArray(stretched);
+  for (let y = 1; y < height - 1; y++) {
+    const row = y * width;
+    for (let x = 1; x < width - 1; x++) {
+      const idx = row + x;
+      const center = stretched[idx];
+      const neighbors =
+        (stretched[idx - 1] +
+          stretched[idx + 1] +
+          stretched[idx - width] +
+          stretched[idx + width]) *
+        0.25;
+      const sharpened = Math.round(center + 0.25 * (center - neighbors));
+      out[idx] = sharpened < 0 ? 0 : sharpened > 255 ? 255 : sharpened;
+    }
+  }
+
+  return out;
+}
+
+function computeOtsuThreshold(gray: Uint8ClampedArray): number {
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < gray.length; i++) hist[gray[i]]++;
+
+  const total = gray.length;
+  let sumAll = 0;
+  for (let t = 0; t < 256; t++) sumAll += t * hist[t];
+
+  let sumB = 0;
+  let wB = 0;
+  let maxVar = -1;
+  let threshold = 160;
+
+  for (let t = 0; t < 256; t++) {
+    wB += hist[t];
+    if (wB === 0) continue;
+    const wF = total - wB;
+    if (wF === 0) break;
+
+    sumB += t * hist[t];
+    const mB = sumB / wB;
+    const mF = (sumAll - sumB) / wF;
+    const betweenVar = wB * wF * (mB - mF) * (mB - mF);
+    if (betweenVar > maxVar) {
+      maxVar = betweenVar;
+      threshold = t;
+    }
+  }
+  return threshold;
+}
+
+/**
+ * Estimates document skew angle (in degrees within [-6, +6]) using horizontal
+ * projection profile variance on downsampled ink pixels.
+ */
+export function estimateSkewAngleDeg(
+  gray: Uint8ClampedArray,
+  width: number,
+  height: number
+): number {
+  if (width < 40 || height < 40) return 0;
+
+  // Downsample to max ~320px width for fast projection search
+  const step = Math.max(1, Math.floor(Math.max(width, height) / 320));
+  const sw = Math.floor(width / step);
+  const sh = Math.floor(height / step);
+  if (sw < 20 || sh < 20) return 0;
+
+  const threshold = Math.min(220, computeOtsuThreshold(gray));
+  const inkPoints: { x: number; y: number }[] = [];
+  const cx = sw / 2;
+  const cy = sh / 2;
+
+  for (let y = 0; y < sh; y++) {
+    const srcRow = y * step * width;
+    for (let x = 0; x < sw; x++) {
+      if (gray[srcRow + x * step] < threshold) {
+        inkPoints.push({ x: x - cx, y: y - cy });
+      }
+    }
+  }
+
+  // Need enough ink pixels to form reliable text lines
+  if (inkPoints.length < 30 || inkPoints.length > sw * sh * 0.75) {
+    return 0;
+  }
+
+  const scoreAngle = (deg: number): number => {
+    const rad = (deg * Math.PI) / 180;
+    const sin = Math.sin(rad);
+    const cos = Math.cos(rad);
+    const bins = new Uint32Array(sh + 40);
+    const offset = Math.floor(cy) + 20;
+
+    for (let i = 0; i < inkPoints.length; i++) {
+      const p = inkPoints[i];
+      const ry = Math.round(p.x * sin + p.y * cos) + offset;
+      if (ry >= 0 && ry < bins.length) {
+        bins[ry]++;
+      }
+    }
+
+    let varianceScore = 0;
+    for (let i = 0; i < bins.length; i++) {
+      const c = bins[i];
+      varianceScore += c * c;
+    }
+    return varianceScore;
+  };
+
+  const zeroScore = scoreAngle(0);
+  let bestAngle = 0;
+  let bestScore = zeroScore;
+
+  // Coarse search: -6° to +6° in 0.5° increments
+  for (let deg = -6; deg <= 6; deg += 0.5) {
+    if (deg === 0) continue;
+    const s = scoreAngle(deg);
+    if (s > bestScore) {
+      bestScore = s;
+      bestAngle = deg;
+    }
+  }
+
+  // Fine search around best coarse angle in 0.2° increments
+  const coarseBest = bestAngle;
+  for (let deg = coarseBest - 0.4; deg <= coarseBest + 0.41; deg += 0.2) {
+    const rounded = Math.round(deg * 10) / 10;
+    if (rounded === 0) continue;
+    const s = scoreAngle(rounded);
+    if (s > bestScore) {
+      bestScore = s;
+      bestAngle = rounded;
+    }
+  }
+
+  // Only apply deskew when tilt is meaningful and clearly improves horizontal line alignment
+  if (Math.abs(bestAngle) < 0.6 || bestScore < zeroScore * 1.04) {
+    return 0;
+  }
+
+  // Return counter-rotation angle needed to level the scan
+  return bestAngle;
+}
+
+function rotateGrayscale(
+  src: Uint8ClampedArray,
+  width: number,
+  height: number,
+  angleDeg: number
+): Uint8ClampedArray {
+  if (Math.abs(angleDeg) < 0.5) return src;
+
+  const rad = (angleDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const cx = width / 2;
+  const cy = height / 2;
+  const dst = new Uint8ClampedArray(width * height);
+  dst.fill(255);
+
+  for (let y = 0; y < height; y++) {
+    const dy = y - cy;
+    const dstRow = y * width;
+    for (let x = 0; x < width; x++) {
+      const dx = x - cx;
+      // Inverse map from destination (x, y) to source coordinates
+      const sx = dx * cos + dy * sin + cx;
+      const sy = -dx * sin + dy * cos + cy;
+
+      const x0 = Math.floor(sx);
+      const y0 = Math.floor(sy);
+      if (x0 < 0 || x0 >= width - 1 || y0 < 0 || y0 >= height - 1) {
+        continue;
+      }
+
+      const fx = sx - x0;
+      const fy = sy - y0;
+      const idx = y0 * width + x0;
+      const v00 = src[idx];
+      const v10 = src[idx + 1];
+      const v01 = src[idx + width];
+      const v11 = src[idx + width + 1];
+
+      const top = v00 + (v10 - v00) * fx;
+      const bot = v01 + (v11 - v01) * fx;
+      dst[dstRow + x] = Math.round(top + (bot - top) * fy);
+    }
+  }
+
+  return dst;
+}
+
+/**
+ * Applies grayscale luminance conversion, optional 2x upscaling for low-DPI scans,
+ * percentile contrast normalization + mild sharpening, and projection-based deskewing
+ * prior to Tesseract OCR.
+ */
+export function preprocessScannedImagePixels(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  channels: 1 | 3 | 4
+): PreprocessedImage {
+  let gray = toGrayscaleLuma(data, width, height, channels);
+  let curW = width;
+  let curH = height;
+  let upscaled = false;
+
+  if (curW < 1100 && curW * curH <= 1_800_000) {
+    const up = upscaleGrayscale2x(gray, curW, curH);
+    gray = up.data;
+    curW = up.width;
+    curH = up.height;
+    upscaled = true;
+  }
+
+  const normalized = normalizeContrastAndSharpen(gray, curW, curH);
+  const skewAngleDeg = estimateSkewAngleDeg(normalized, curW, curH);
+  const deskewed =
+    skewAngleDeg !== 0
+      ? rotateGrayscale(normalized, curW, curH, skewAngleDeg)
+      : normalized;
+
+  return {
+    data: deskewed,
+    width: curW,
+    height: curH,
+    channels: 1,
+    skewAngleDeg,
+    upscaled,
+  };
+}
+
 /**
  * Encodes raw 1-, 3-, or 4-channel pixel data into a 24-bit uncompressed BMP buffer
  * so tesseract.js can OCR scanned PDFs without native canvas/sharp dependencies.
@@ -642,12 +1011,19 @@ async function extractTextWithPdfJs(uint8: Uint8Array): Promise<{
         continue;
       }
 
+      const preprocessed = preprocessScannedImagePixels(
+        imgObj.data,
+        imgObj.width,
+        imgObj.height,
+        detectedChannels
+      );
+
       imageBuffers.push(
         rawPixelImageToBmp(
-          imgObj.data,
-          imgObj.width,
-          imgObj.height,
-          detectedChannels
+          preprocessed.data,
+          preprocessed.width,
+          preprocessed.height,
+          preprocessed.channels
         )
       );
     }

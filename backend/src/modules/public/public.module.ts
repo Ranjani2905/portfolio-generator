@@ -5,6 +5,7 @@ import {
   PortfolioAnalytics,
   PortfolioAnalyticsSchema,
 } from "@/schemas/portfolio-analytics.schema";
+import { User, UserSchema } from "@/schemas/user.schema";
 import { PublicController } from "./public.controller";
 
 @Module({
@@ -12,6 +13,7 @@ import { PublicController } from "./public.controller";
     MongooseModule.forFeature([
       { name: Portfolio.name, schema: PortfolioSchema },
       { name: PortfolioAnalytics.name, schema: PortfolioAnalyticsSchema },
+      { name: User.name, schema: UserSchema },
     ]),
   ],
   controllers: [PublicController],

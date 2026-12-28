@@ -34,6 +34,10 @@ import {
   RadialGlassSkillGrid,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const GLASS_NAV_LABELS: Record<string, string> = {
   summary: "About",
@@ -503,6 +507,11 @@ export function GlassmorphismTemplate({
                           <div className={`text-xs mt-1 ${bodyCls}`}>
                             {[e.degree, e.field, e.grade].filter(Boolean).join(" · ")}
                           </div>
+                          <EducationSubjectsList
+                            subjects={e.subjects}
+                            accentColor={accent}
+                            isDark={isDark}
+                          />
                         </div>
                       ))}
                     {key === "certifications" &&
@@ -526,20 +535,44 @@ export function GlassmorphismTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div
-                className={`rounded-3xl border p-6 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${glassCard}`}
-              >
-                <span className="font-semibold">{data.contact.headline}</span>
-                <ContactBadges
-                  data={data}
-                  onTrackEvent={onTrackEvent}
-                  dark={isDark}
-                />
-              </div>
-            </TemplateSectionReveal>
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="cards"
+                cardClassName={`${glassCard} backdrop-blur-xl`}
+                headingClassName={headingCls}
+                bodyClassName={bodyCls}
+                mutedClassName={mutedCls}
+              />
+              <TemplateSectionReveal id="contact">
+                <div
+                  className={`rounded-3xl border p-6 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${glassCard}`}
+                >
+                  <span className="font-semibold">{data.contact.headline}</span>
+                  <ContactBadges
+                    data={data}
+                    onTrackEvent={onTrackEvent}
+                    dark={isDark}
+                  />
+                </div>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDark}
+            layout="cards"
+            cardClassName={`${glassCard} backdrop-blur-xl`}
+            headingClassName={headingCls}
+            bodyClassName={bodyCls}
+            mutedClassName={mutedCls}
+          />
+        )}
       </div>
     </div>
   );

@@ -45,6 +45,7 @@ import {
   TimelineExperienceCards,
   WorkshopsCertsColumn,
 } from "./template-visuals";
+import { OptionalPortfolioSections } from "./OptionalPortfolioSections";
 
 const DEV_NAV_LABELS: Record<string, string> = {
   summary: "about.md",
@@ -884,32 +885,54 @@ export function DeveloperDarkTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div
-                className={`rounded-2xl border p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 ${cardCls}`}
-              >
-                <div>
-                  <div className={`font-mono text-xs ${mutedCls}`}>
-                    $ connect --open
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="cards"
+                cardClassName={cardCls}
+                headingClassName={headingCls}
+                mutedClassName={mutedCls}
+              />
+              <TemplateSectionReveal id="contact">
+                <div
+                  className={`rounded-2xl border p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 ${cardCls}`}
+                >
+                  <div>
+                    <div className={`font-mono text-xs ${mutedCls}`}>
+                      $ connect --open
+                    </div>
+                    <h3 className={`text-lg sm:text-xl font-bold mt-1 ${headingCls}`}>
+                      {data.contact.headline || "Let's build something reliable."}
+                    </h3>
+                    {data.contact.availability && (
+                      <p className={`mt-1 text-xs font-mono ${mutedCls}`}>
+                        {data.contact.availability}
+                      </p>
+                    )}
                   </div>
-                  <h3 className={`text-lg sm:text-xl font-bold mt-1 ${headingCls}`}>
-                    {data.contact.headline || "Let's build something reliable."}
-                  </h3>
-                  {data.contact.availability && (
-                    <p className={`mt-1 text-xs font-mono ${mutedCls}`}>
-                      {data.contact.availability}
-                    </p>
-                  )}
+                  <ContactBadges
+                    data={data}
+                    onTrackEvent={onTrackEvent}
+                    dark={isDark}
+                  />
                 </div>
-                <ContactBadges
-                  data={data}
-                  onTrackEvent={onTrackEvent}
-                  dark={isDark}
-                />
-              </div>
-            </TemplateSectionReveal>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDark}
+            layout="cards"
+            cardClassName={cardCls}
+            headingClassName={headingCls}
+            mutedClassName={mutedCls}
+          />
+        )}
       </main>
     </div>
   );

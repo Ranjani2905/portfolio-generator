@@ -39,6 +39,10 @@ import {
   MarqueeTicker,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const CREATIVE_NAV_LABELS: Record<string, string> = {
   summary: "Statement",
@@ -811,8 +815,13 @@ export function CreativeDesignerTemplate({
                         {[edu.degree, edu.field].filter(Boolean).join(" · ")}
                       </div>
                       <div className={`mt-1 text-xs ${mutedCls}`}>
-                        {edu.institution} · {[edu.startDate, edu.endDate].filter(Boolean).join(" – ")}
+                        {edu.institution} · {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")].filter(Boolean).join(" – ")}
                       </div>
+                      <EducationSubjectsList
+                        subjects={edu.subjects}
+                        accentColor={accent}
+                        isDark={isDark}
+                      />
                     </InteractiveCard>
                   ))}
                 </div>
@@ -859,32 +868,54 @@ export function CreativeDesignerTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div
-                style={{ backgroundColor: accent }}
-                className="relative overflow-hidden rounded-3xl p-8 sm:p-10 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 shadow-lg"
-              >
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="cards"
+                cardClassName={cardCls}
+                headingClassName={headingCls}
+                mutedClassName={mutedCls}
+              />
+              <TemplateSectionReveal id="contact">
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-12 -bottom-12 h-48 w-48 rounded-full bg-white/15 blur-2xl"
-                />
-                <div className="relative">
-                  <h2 className="text-2xl sm:text-3xl font-bold">
-                    {data.contact.headline || "Let's create together."}
-                  </h2>
-                  {data.contact.availability && (
-                    <p className="mt-1 font-sans text-sm text-white/85">
-                      {data.contact.availability}
-                    </p>
-                  )}
+                  style={{ backgroundColor: accent }}
+                  className="relative overflow-hidden rounded-3xl p-8 sm:p-10 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 shadow-lg"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-12 -bottom-12 h-48 w-48 rounded-full bg-white/15 blur-2xl"
+                  />
+                  <div className="relative">
+                    <h2 className="text-2xl sm:text-3xl font-bold">
+                      {data.contact.headline || "Let's create together."}
+                    </h2>
+                    {data.contact.availability && (
+                      <p className="mt-1 font-sans text-sm text-white/85">
+                        {data.contact.availability}
+                      </p>
+                    )}
+                  </div>
+                  <div className="relative font-sans">
+                    <ContactBadges data={data} onTrackEvent={onTrackEvent} dark />
+                  </div>
                 </div>
-                <div className="relative font-sans">
-                  <ContactBadges data={data} onTrackEvent={onTrackEvent} dark />
-                </div>
-              </div>
-            </TemplateSectionReveal>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDark}
+            layout="cards"
+            cardClassName={cardCls}
+            headingClassName={headingCls}
+            mutedClassName={mutedCls}
+          />
+        )}
       </main>
     </div>
   );

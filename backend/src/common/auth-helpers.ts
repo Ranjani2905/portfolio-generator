@@ -1,8 +1,22 @@
+import crypto from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import type { Response, Request } from "express";
 
 export const SESSION_COOKIE_NAME = "portfolia_session";
+export const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
+
+export function generateResetToken(): { rawToken: string; tokenHash: string } {
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  return { rawToken, tokenHash: hashResetToken(rawToken) };
+}
+
+export function hashResetToken(rawToken: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(rawToken.trim())
+    .digest("hex");
+}
 
 function getJwtSecret(): Uint8Array {
   const secret =
@@ -25,8 +39,13 @@ export async function verifyPassword(
 export async function createSessionToken(payload: {
   userId: string;
   email: string;
+  tokenVersion?: number;
 }): Promise<string> {
-  return new SignJWT(payload)
+  return new SignJWT({
+    userId: payload.userId,
+    email: payload.email,
+    tokenVersion: payload.tokenVersion ?? 0,
+  })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
@@ -35,14 +54,19 @@ export async function createSessionToken(payload: {
 
 export async function verifySessionToken(
   token: string
-): Promise<{ userId: string; email: string } | null> {
+): Promise<{ userId: string; email: string; tokenVersion: number } | null> {
   try {
     const { payload } = await jwtVerify(token, getJwtSecret());
     if (
       typeof payload.userId === "string" &&
       typeof payload.email === "string"
     ) {
-      return { userId: payload.userId, email: payload.email };
+      return {
+        userId: payload.userId,
+        email: payload.email,
+        tokenVersion:
+          typeof payload.tokenVersion === "number" ? payload.tokenVersion : 0,
+      };
     }
     return null;
   } catch {

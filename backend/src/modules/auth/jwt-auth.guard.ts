@@ -18,6 +18,10 @@ export interface AuthenticatedUser {
   email: string;
   name: string;
   avatarUrl?: string | null;
+  hasPassword?: boolean;
+  emailVerified?: boolean;
+  pendingEmail?: string | null;
+  passwordChangedAt?: Date | null;
   createdAt?: Date;
 }
 
@@ -43,8 +47,10 @@ export class JwtAuthGuard implements CanActivate {
 
     const user = await this.userModel
       .findById(session.userId)
-      .select("email name avatarUrl createdAt");
-    if (!user) {
+      .select(
+        "email name avatarUrl passwordHash emailVerified pendingEmail tokenVersion passwordChangedAt createdAt"
+      );
+    if (!user || (user.tokenVersion ?? 0) !== session.tokenVersion) {
       throw new UnauthorizedException({ error: "Unauthorized" });
     }
 
@@ -53,6 +59,10 @@ export class JwtAuthGuard implements CanActivate {
       email: user.email,
       name: user.name,
       avatarUrl: user.avatarUrl ?? null,
+      hasPassword: Boolean(user.passwordHash),
+      emailVerified: Boolean(user.emailVerified),
+      pendingEmail: user.pendingEmail ?? null,
+      passwordChangedAt: user.passwordChangedAt ?? null,
       createdAt: user.createdAt,
     };
     return true;
@@ -73,13 +83,19 @@ export class OptionalJwtAuthGuard implements CanActivate {
 
     const user = await this.userModel
       .findById(session.userId)
-      .select("email name avatarUrl createdAt");
-    if (user) {
+      .select(
+        "email name avatarUrl passwordHash emailVerified pendingEmail tokenVersion passwordChangedAt createdAt"
+      );
+    if (user && (user.tokenVersion ?? 0) === session.tokenVersion) {
       req.user = {
         id: user._id.toString(),
         email: user.email,
         name: user.name,
         avatarUrl: user.avatarUrl ?? null,
+        hasPassword: Boolean(user.passwordHash),
+        emailVerified: Boolean(user.emailVerified),
+        pendingEmail: user.pendingEmail ?? null,
+        passwordChangedAt: user.passwordChangedAt ?? null,
         createdAt: user.createdAt,
       };
     }

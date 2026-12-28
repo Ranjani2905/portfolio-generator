@@ -42,6 +42,10 @@ import {
   SwissSkillMatrix,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const SECTION_NAV_TITLES: Record<string, string> = {
   summary: "About",
@@ -876,40 +880,53 @@ export function MinimalProfessionalTemplate({
                     {data.education.map((edu) => (
                       <div
                         key={edu.id}
-                        className="flex flex-wrap items-center justify-between gap-3 p-5"
+                        className="p-5"
                       >
-                        <div className="flex items-center gap-3.5">
-                          <span
-                            style={{ backgroundColor: `${accent}16`, color: accent }}
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                          >
-                            <GraduationCap className="h-5 w-5" />
-                          </span>
-                          <div>
-                            <div className={`text-sm sm:text-base font-bold ${headingText}`}>
-                              {[edu.degree, edu.field].filter(Boolean).join(" · ")}
-                            </div>
-                            <div className={`text-xs sm:text-sm ${bodyText}`}>
-                              {edu.institution}
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-3.5">
+                            <span
+                              style={{ backgroundColor: `${accent}16`, color: accent }}
+                              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                            >
+                              <GraduationCap className="h-5 w-5" />
+                            </span>
+                            <div>
+                              <div className={`text-sm sm:text-base font-bold ${headingText}`}>
+                                {[edu.degree, edu.field].filter(Boolean).join(" · ")}
+                              </div>
+                              <div className={`text-xs sm:text-sm ${bodyText}`}>
+                                {edu.institution}
+                              </div>
                             </div>
                           </div>
-                        </div>
 
-                        <div className="flex items-center gap-2.5 font-mono text-xs">
-                          {edu.grade && (
-                            <span
-                              style={{ color: accent, borderColor: `${accent}44` }}
-                              className="rounded-lg border px-2.5 py-1 font-bold"
-                            >
-                              {edu.grade}
-                            </span>
-                          )}
-                          {(edu.startDate || edu.endDate) && (
-                            <span className={mutedText}>
-                              {[edu.startDate, edu.endDate].filter(Boolean).join(" – ")}
-                            </span>
-                          )}
+                          <div className="flex items-center gap-2.5 font-mono text-xs">
+                            {edu.grade && (
+                              <span
+                                style={{ color: accent, borderColor: `${accent}44` }}
+                                className="rounded-lg border px-2.5 py-1 font-bold"
+                              >
+                                {edu.grade}
+                              </span>
+                            )}
+                            {(edu.startDate || edu.endDate || edu.current) && (
+                              <span className={mutedText}>
+                                {[
+                                  edu.startDate,
+                                  edu.endDate || (edu.current ? "Present" : ""),
+                                ]
+                                  .filter(Boolean)
+                                  .join(" – ")}
+                              </span>
+                            )}
+                          </div>
                         </div>
+                        <EducationSubjectsList
+                          subjects={edu.subjects}
+                          accentColor={accent}
+                          isDark={isDarkBg}
+                          className="mt-3 pl-[54px]"
+                        />
                       </div>
                     ))}
                   </div>
@@ -1040,55 +1057,81 @@ export function MinimalProfessionalTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div
-                className={`rounded-3xl border p-6 sm:p-10 transition-all duration-300 ${
-                  isDarkBg
-                    ? "border-slate-800 bg-slate-900"
-                    : "border-slate-200 bg-slate-50/80"
-                }`}
-              >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                  <div className="max-w-lg">
-                    <span
-                      style={{ color: accent }}
-                      className="text-xs font-mono font-bold uppercase tracking-wider"
-                    >
-                      {sectionNum} · Contact
-                    </span>
-                    <h2
-                      className={`mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}
-                    >
-                      {data.contact.headline || "Let's build something meaningful"}
-                    </h2>
-                    {data.contact.availability && (
-                      <p className={`mt-2 text-sm ${bodyText}`}>
-                        {data.contact.availability}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-col items-start md:items-end gap-3">
-                    {data.personal.email && (
-                      <a
-                        href={`mailto:${data.personal.email}`}
-                        onClick={() => onTrackEvent?.("CONTACT_CLICK", "email_cta")}
-                        style={{ backgroundColor: accent }}
-                        className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDarkBg}
+                layout="split"
+                cardClassName={cardSurface}
+                headingClassName={headingText}
+                bodyClassName={bodyText}
+                mutedClassName={mutedText}
+                borderClassName={dividerBorder}
+              />
+              <TemplateSectionReveal id="contact">
+                <div
+                  className={`rounded-3xl border p-6 sm:p-10 transition-all duration-300 ${
+                    isDarkBg
+                      ? "border-slate-800 bg-slate-900"
+                      : "border-slate-200 bg-slate-50/80"
+                  }`}
+                >
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                    <div className="max-w-lg">
+                      <span
+                        style={{ color: accent }}
+                        className="text-xs font-mono font-bold uppercase tracking-wider"
                       >
-                        Send an Email <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    )}
-                    <ContactBadges
-                      data={data}
-                      onTrackEvent={onTrackEvent}
-                      dark={isDarkBg}
-                    />
+                        {sectionNum} · Contact
+                      </span>
+                      <h2
+                        className={`mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}
+                      >
+                        {data.contact.headline || "Let's build something meaningful"}
+                      </h2>
+                      {data.contact.availability && (
+                        <p className={`mt-2 text-sm ${bodyText}`}>
+                          {data.contact.availability}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-col items-start md:items-end gap-3">
+                      {data.personal.email && (
+                        <a
+                          href={`mailto:${data.personal.email}`}
+                          onClick={() => onTrackEvent?.("CONTACT_CLICK", "email_cta")}
+                          style={{ backgroundColor: accent }}
+                          className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
+                        >
+                          Send an Email <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      )}
+                      <ContactBadges
+                        data={data}
+                        onTrackEvent={onTrackEvent}
+                        dark={isDarkBg}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </TemplateSectionReveal>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDarkBg}
+            layout="split"
+            cardClassName={cardSurface}
+            headingClassName={headingText}
+            bodyClassName={bodyText}
+            mutedClassName={mutedText}
+            borderClassName={dividerBorder}
+          />
+        )}
       </main>
     </div>
   );

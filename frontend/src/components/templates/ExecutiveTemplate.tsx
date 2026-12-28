@@ -38,6 +38,10 @@ import {
   SkillGlyph,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const EXEC_NAV_LABELS: Record<string, string> = {
   summary: "Executive Brief",
@@ -508,10 +512,16 @@ export function ExecutiveTemplate({
                               .join(" · ")}
                           </div>
                           <div className="text-[11px] text-stone-400 mt-0.5">
-                            {[edu.startDate, edu.endDate]
+                            {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")]
                               .filter(Boolean)
                               .join(" – ")}
                           </div>
+                          <EducationSubjectsList
+                            subjects={edu.subjects}
+                            accentColor={accent}
+                            isDark={isDark}
+                            className="mt-2"
+                          />
                         </div>
                       ))}
                     </div>
@@ -730,31 +740,53 @@ export function ExecutiveTemplate({
               }
 
               return (
-                <TemplateSectionReveal key={key} id="contact">
-                  <div
-                    className={`font-sans rounded-xl border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardCls}`}
-                  >
-                    <div>
-                      <div
-                        style={{ color: accent }}
-                        className="text-xs font-bold uppercase tracking-widest"
-                      >
-                        Advisory &amp; Correspondence
+                <React.Fragment key={key}>
+                  <OptionalPortfolioSections
+                    data={data}
+                    accentColor={accent}
+                    isDark={isDark}
+                    layout="cards"
+                    cardClassName={cardCls}
+                    headingClassName={headingCls}
+                    bodyClassName={bodyCls}
+                  />
+                  <TemplateSectionReveal id="contact">
+                    <div
+                      className={`font-sans rounded-xl border p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${cardCls}`}
+                    >
+                      <div>
+                        <div
+                          style={{ color: accent }}
+                          className="text-xs font-bold uppercase tracking-widest"
+                        >
+                          Advisory &amp; Correspondence
+                        </div>
+                        <p className={`mt-1 text-base font-semibold ${headingCls}`}>
+                          {data.contact.headline ||
+                            "Available for executive leadership & board advisory."}
+                        </p>
                       </div>
-                      <p className={`mt-1 text-base font-semibold ${headingCls}`}>
-                        {data.contact.headline ||
-                          "Available for executive leadership & board advisory."}
-                      </p>
+                      <ContactBadges
+                        data={data}
+                        onTrackEvent={onTrackEvent}
+                        dark={isDark}
+                      />
                     </div>
-                    <ContactBadges
-                      data={data}
-                      onTrackEvent={onTrackEvent}
-                      dark={isDark}
-                    />
-                  </div>
-                </TemplateSectionReveal>
+                  </TemplateSectionReveal>
+                </React.Fragment>
               );
             })}
+            {!mainSections.includes("contact") && (
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="cards"
+                cardClassName={cardCls}
+                headingClassName={headingCls}
+                bodyClassName={bodyCls}
+              />
+            )}
           </main>
         </div>
       </div>

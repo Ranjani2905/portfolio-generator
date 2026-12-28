@@ -34,6 +34,10 @@ import {
   SkillGlyph,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import {
+  EducationSubjectsList,
+  OptionalPortfolioSections,
+} from "./OptionalPortfolioSections";
 
 const TIMELINE_NAV_LABELS: Record<string, string> = {
   summary: "Overview",
@@ -410,7 +414,10 @@ export function TimelineTemplate({
                               style={{ color: accent }}
                               className="text-xs font-bold uppercase tracking-wider"
                             >
-                              {[edu.startDate, edu.endDate]
+                              {[
+                                edu.startDate,
+                                edu.endDate || (edu.current ? "Present" : ""),
+                              ]
                                 .filter(Boolean)
                                 .join(" – ")}
                             </span>
@@ -422,6 +429,11 @@ export function TimelineTemplate({
                                 .filter(Boolean)
                                 .join(" · ")}
                             </p>
+                            <EducationSubjectsList
+                              subjects={edu.subjects}
+                              accentColor={accent}
+                              isDark={isDark}
+                            />
                           </div>
                         </InteractiveCard>
                       ))}
@@ -555,22 +567,48 @@ export function TimelineTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div
-                className={`border-t pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${borderCls}`}
-              >
-                <p className={`text-sm font-semibold ${bodyCls}`}>
-                  {data.contact.headline}
-                </p>
-                <ContactBadges
-                  data={data}
-                  onTrackEvent={onTrackEvent}
-                  dark={isDark}
-                />
-              </div>
-            </TemplateSectionReveal>
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="timeline"
+                cardClassName={cardCls}
+                headingClassName={headingCls}
+                bodyClassName={bodyCls}
+                mutedClassName={mutedCls}
+                borderClassName={borderCls}
+              />
+              <TemplateSectionReveal id="contact">
+                <div
+                  className={`border-t pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${borderCls}`}
+                >
+                  <p className={`text-sm font-semibold ${bodyCls}`}>
+                    {data.contact.headline}
+                  </p>
+                  <ContactBadges
+                    data={data}
+                    onTrackEvent={onTrackEvent}
+                    dark={isDark}
+                  />
+                </div>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDark}
+            layout="timeline"
+            cardClassName={cardCls}
+            headingClassName={headingCls}
+            bodyClassName={bodyCls}
+            mutedClassName={mutedCls}
+            borderClassName={borderCls}
+          />
+        )}
       </main>
     </div>
   );

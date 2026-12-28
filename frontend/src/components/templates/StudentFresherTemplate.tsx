@@ -38,6 +38,7 @@ import {
   SkillGlyph,
   ThemeDoodleBackdrop,
 } from "./template-visuals";
+import { OptionalPortfolioSections } from "./OptionalPortfolioSections";
 
 const STUDENT_NAV_LABELS: Record<string, string> = {
   summary: "Goal",
@@ -613,28 +614,52 @@ export function StudentFresherTemplate({
           }
 
           return (
-            <TemplateSectionReveal key={key} id="contact">
-              <div className={`rounded-2xl p-7 text-center border ${cardCls}`}>
-                <h2 className={`text-lg font-bold ${headingCls}`}>
-                  {data.contact.headline ||
-                    "Open to internships and entry-level roles"}
-                </h2>
-                {data.contact.availability && (
-                  <p className={`mt-1 text-xs ${mutedCls}`}>
-                    {data.contact.availability}
-                  </p>
-                )}
-                <div className="mt-4 flex justify-center">
-                  <ContactBadges
-                    data={data}
-                    onTrackEvent={onTrackEvent}
-                    dark={isDark}
-                  />
+            <React.Fragment key={key}>
+              <OptionalPortfolioSections
+                data={data}
+                accentColor={accent}
+                isDark={isDark}
+                layout="cards"
+                cardClassName={cardCls}
+                headingClassName={headingCls}
+                bodyClassName={bodyCls}
+                mutedClassName={mutedCls}
+              />
+              <TemplateSectionReveal id="contact">
+                <div className={`rounded-2xl p-7 text-center border ${cardCls}`}>
+                  <h2 className={`text-lg font-bold ${headingCls}`}>
+                    {data.contact.headline ||
+                      "Open to internships and entry-level roles"}
+                  </h2>
+                  {data.contact.availability && (
+                    <p className={`mt-1 text-xs ${mutedCls}`}>
+                      {data.contact.availability}
+                    </p>
+                  )}
+                  <div className="mt-4 flex justify-center">
+                    <ContactBadges
+                      data={data}
+                      onTrackEvent={onTrackEvent}
+                      dark={isDark}
+                    />
+                  </div>
                 </div>
-              </div>
-            </TemplateSectionReveal>
+              </TemplateSectionReveal>
+            </React.Fragment>
           );
         })}
+        {!sections.includes("contact") && (
+          <OptionalPortfolioSections
+            data={data}
+            accentColor={accent}
+            isDark={isDark}
+            layout="cards"
+            cardClassName={cardCls}
+            headingClassName={headingCls}
+            bodyClassName={bodyCls}
+            mutedClassName={mutedCls}
+          />
+        )}
       </main>
     </div>
   );

@@ -5,39 +5,13 @@ import {
   PortfolioDataSchema,
   PortfolioSettingsSchema,
 } from "@/lib/portfolio-schema";
-import { buildApiUrl, resolveAssetUrl } from "@/lib/api";
+import { resolveAssetUrl } from "@/lib/api";
+import {
+  buildPortfolioJsonLd,
+  buildPortfolioMetadata,
+  fetchPublicPortfolio,
+} from "@/lib/public-portfolio";
 import { PublicPortfolioClient } from "@/components/PublicPortfolioClient";
-
-interface PublicPortfolioApiResponse {
-  portfolio: {
-    id: string;
-    slug: string;
-    title: string;
-    templateId: string;
-    seoTitle?: string | null;
-    seoDescription?: string | null;
-    showResumeDl: boolean;
-    enableChatbot: boolean;
-    content: unknown;
-    settings: unknown;
-  };
-}
-
-async function fetchPublicPortfolio(
-  slug: string
-): Promise<PublicPortfolioApiResponse["portfolio"] | null> {
-  try {
-    const res = await fetch(
-      buildApiUrl(`/api/public/portfolios/${encodeURIComponent(slug)}`),
-      { cache: "no-store" }
-    );
-    if (!res.ok) return null;
-    const json = (await res.json()) as PublicPortfolioApiResponse;
-    return json.portfolio || null;
-  } catch {
-    return null;
-  }
-}
 
 export async function generateMetadata({
   params,
@@ -46,17 +20,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const portfolio = await fetchPublicPortfolio(slug);
-
-  if (!portfolio) {
-    return { title: "Portfolio Not Found | Portfolia AI" };
-  }
-
-  return {
-    title: portfolio.seoTitle || portfolio.title,
-    description:
-      portfolio.seoDescription ||
-      `${portfolio.title} — Built with Portfolia AI`,
-  };
+  return buildPortfolioMetadata(portfolio);
 }
 
 export default async function PublicPortfolioPage({
@@ -83,15 +47,24 @@ export default async function PublicPortfolioPage({
   }));
 
   const settings = PortfolioSettingsSchema.parse(portfolio.settings);
+  const jsonLd = buildPortfolioJsonLd(portfolio, publicData);
 
   return (
-    <PublicPortfolioClient
-      slug={portfolio.slug}
-      templateId={portfolio.templateId}
-      data={publicData}
-      settings={settings}
-      showResumeDownload={portfolio.showResumeDl}
-      enableChatbot={portfolio.enableChatbot}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <PublicPortfolioClient
+        slug={portfolio.slug}
+        templateId={portfolio.templateId}
+        data={publicData}
+        settings={settings}
+        showResumeDownload={portfolio.showResumeDl}
+        enableChatbot={portfolio.enableChatbot}
+      />
+    </>
   );
 }
