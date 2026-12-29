@@ -15,11 +15,15 @@ import {
   Layout,
   Loader2,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { apiFetch } from "@/lib/api";
 import { TEMPLATES_CATALOG } from "@/lib/templates-catalog";
-import { StudioBackdrop } from "@/components/ui/StudioBackdrop";
+import { PageHeader, PageLoader, PageShell } from "@/components/ui/PageShell";
+import {
+  BACK_PILL,
+  BTN_LG,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+} from "@/components/ui/styles";
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -32,7 +36,7 @@ function CreateMethodInner() {
 
   const selectedTemplate = useMemo(
     () => TEMPLATES_CATALOG.find((t) => t.id === templateId) || null,
-    [templateId]
+    [templateId],
   );
 
   async function startManualPortfolio() {
@@ -69,10 +73,7 @@ function CreateMethodInner() {
         transition={{ duration: 0.45, ease: EASE_OUT }}
         className="flex flex-wrap items-center justify-between gap-3 mb-8"
       >
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 backdrop-blur-sm px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:border-slate-300 transition shadow-2xs"
-        >
+        <Link href="/dashboard" className={BACK_PILL}>
           <ArrowLeft className="h-3.5 w-3.5" />
           Dashboard
         </Link>
@@ -94,18 +95,13 @@ function CreateMethodInner() {
         initial={reduce ? false : { opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.05, ease: EASE_OUT }}
-        className="text-center max-w-2xl mx-auto"
       >
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
-          How Would You Like to{" "}
-          <span className="landing-gradient-pan bg-gradient-to-r from-brand-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent">
-            Create Your Portfolio?
-          </span>
-        </h1>
-        <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-          Start with an existing resume for fastest results, fill in guided
-          forms manually, or answer conversational prompts with our AI assistant.
-        </p>
+        <PageHeader
+          align="center"
+          title="How Would You Like to"
+          accent="Create Your Portfolio?"
+          subtitle="Start with an existing resume for fastest results, fill in guided forms manually, or answer conversational prompts with our AI assistant."
+        />
       </motion.div>
 
       {/* 3 Method Cards */}
@@ -150,7 +146,7 @@ function CreateMethodInner() {
 
           <Link
             href={`/resumes/upload?template=${encodeURIComponent(templateId)}`}
-            className="group tpl-card-gleam mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 py-3 px-4 text-sm font-semibold text-white shadow-md shadow-brand-600/20 hover:bg-brand-700 transition"
+            className={`${BTN_PRIMARY} ${BTN_LG} group mt-8`}
           >
             Upload Resume
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -173,8 +169,8 @@ function CreateMethodInner() {
               2. Guided Manual Forms
             </h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Enter your details section by section through clean guided forms
-              — ideal if you prefer building from scratch.
+              Enter your details section by section through clean guided forms —
+              ideal if you prefer building from scratch.
             </p>
             <ul className="mt-5 space-y-2.5 text-xs text-slate-600">
               {[
@@ -194,7 +190,7 @@ function CreateMethodInner() {
             type="button"
             onClick={startManualPortfolio}
             disabled={creatingManual}
-            className="group mt-8 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white py-3 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 hover:border-slate-400 disabled:opacity-50 transition"
+            className={`${BTN_SECONDARY} ${BTN_LG} group mt-8`}
           >
             {creatingManual && <Loader2 className="h-4 w-4 animate-spin" />}
             {creatingManual ? "Creating Draft..." : "Fill Guided Forms"}
@@ -239,7 +235,7 @@ function CreateMethodInner() {
 
           <Link
             href={`/create/ai-assistant?template=${encodeURIComponent(templateId)}`}
-            className="group tpl-card-gleam mt-8 inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 px-4 text-sm font-semibold text-white hover:bg-brand-600 transition"
+            className={`${BTN_SECONDARY} ${BTN_LG} group mt-8`}
           >
             Start AI Conversation
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -252,19 +248,10 @@ function CreateMethodInner() {
 
 export default function CreatePage() {
   return (
-    <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-      <StudioBackdrop showDoodles />
-      <Navbar />
-      <Suspense
-        fallback={
-          <div className="relative z-10 flex-1 flex items-center justify-center p-16 text-sm text-slate-500">
-            Loading creation options...
-          </div>
-        }
-      >
+    <PageShell>
+      <Suspense fallback={<PageLoader label="Loading creation options..." />}>
         <CreateMethodInner />
       </Suspense>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

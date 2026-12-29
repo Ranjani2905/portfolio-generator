@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 function FloatingAccent({
@@ -18,7 +18,11 @@ function FloatingAccent({
   rotate?: number;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
+  const prefersReduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  // Match the server render first, then drop the animation for reduced motion.
+  const reduce = mounted && prefersReduced;
 
   if (reduce) {
     return <div className={className}>{children}</div>;

@@ -1,8 +1,8 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { PageHeader, PageShell } from "@/components/ui/PageShell";
+import { BTN_LG, BTN_PRIMARY, CARD } from "@/components/ui/styles";
 
 export default function HowItWorksPage() {
   const pipeline = [
@@ -39,21 +39,20 @@ export default function HowItWorksPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar />
-      <main className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-          How Portfolia AI Works
-        </h1>
-        <p className="mt-4 text-lg text-slate-600">
-          OCR extracts text, AI understands structure without fabricating facts,
-          and reusable templates turn your approved JSON data into a live site.
-        </p>
+    <PageShell>
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <PageHeader
+          align="center"
+          eyebrow="How It Works"
+          title="How Portfolia AI"
+          accent="Works"
+          subtitle="OCR extracts text, AI understands structure without fabricating facts, and reusable templates turn your approved JSON data into a live site."
+        />
 
         <div className="mt-10 space-y-4">
           {pipeline.map((step, i) => (
             <React.Fragment key={step.title}>
-              <div className="rounded-2xl bg-white p-6 border border-slate-200 shadow-sm">
+              <div className={`${CARD} p-6`}>
                 <h2 className="font-bold text-slate-900">{step.title}</h2>
                 <p className="mt-1.5 text-sm text-slate-600">{step.detail}</p>
               </div>
@@ -67,15 +66,11 @@ export default function HowItWorksPage() {
         </div>
 
         <div className="mt-12 text-center">
-          <Link
-            href="/create"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700"
-          >
+          <Link href="/create" className={`${BTN_PRIMARY} ${BTN_LG}`}>
             Try It Now <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

@@ -1,8 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { PageHeader, PageShell } from "@/components/ui/PageShell";
+import {
+  BTN_LG,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  CARD,
+} from "@/components/ui/styles";
 
 export default function PricingPage() {
   const freeFeatures = [
@@ -23,28 +28,28 @@ export default function PricingPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar />
-      <main className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold tracking-tight text-slate-900">
-            Simple, Transparent Plans
-          </h1>
-          <p className="mt-3 text-slate-600">
-            Start building your portfolio free. All core features are unlocked in
-            this MVP edition.
-          </p>
-        </div>
+    <PageShell>
+      <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <PageHeader
+          align="center"
+          eyebrow="Pricing"
+          title="Simple,"
+          accent="Transparent Plans"
+          subtitle="Start building your portfolio free. All core features are unlocked in this MVP edition."
+        />
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="rounded-3xl bg-white p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div className={`${CARD} p-8 flex flex-col justify-between`}>
             <div>
               <h2 className="text-xl font-bold text-slate-900">Free Plan</h2>
               <p className="mt-1 text-sm text-slate-500">
                 Everything needed to launch your first portfolio.
               </p>
               <div className="mt-6 text-4xl font-extrabold text-slate-900">
-                $0 <span className="text-sm font-normal text-slate-500">/ forever</span>
+                $0{" "}
+                <span className="text-sm font-normal text-slate-500">
+                  / forever
+                </span>
               </div>
               <ul className="mt-6 space-y-3 text-sm text-slate-700">
                 {freeFeatures.map((f) => (
@@ -55,10 +60,7 @@ export default function PricingPage() {
                 ))}
               </ul>
             </div>
-            <Link
-              href="/signup"
-              className="mt-8 block rounded-xl border border-slate-300 py-3 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50"
-            >
+            <Link href="/signup" className={`${BTN_SECONDARY} ${BTN_LG} mt-8`}>
               Get Started Free
             </Link>
           </div>
@@ -73,7 +75,10 @@ export default function PricingPage() {
                 For active job seekers, consultants, and multi-role creators.
               </p>
               <div className="mt-6 text-4xl font-extrabold">
-                $12 <span className="text-sm font-normal text-slate-400">/ month (planned)</span>
+                $12{" "}
+                <span className="text-sm font-normal text-slate-400">
+                  / month (planned)
+                </span>
               </div>
               <ul className="mt-6 space-y-3 text-sm text-slate-200">
                 {proFeatures.map((f) => (
@@ -84,16 +89,12 @@ export default function PricingPage() {
                 ))}
               </ul>
             </div>
-            <Link
-              href="/signup"
-              className="mt-8 block rounded-xl bg-brand-600 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700"
-            >
+            <Link href="/signup" className={`${BTN_PRIMARY} ${BTN_LG} mt-8`}>
               Try All Features Free in MVP
             </Link>
           </div>
         </div>
       </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

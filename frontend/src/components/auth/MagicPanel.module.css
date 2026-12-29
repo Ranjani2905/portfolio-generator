@@ -1,0 +1,206 @@
+/*
+ * One 12s story, looped: the resume is scanned, sparks carry its content over,
+ * and the portfolio builds itself. Each element's base style is its finished
+ * state, so with animations off the panel is a complete still picture.
+ */
+.panel {
+  --loop: 12s;
+  --px: 0;
+  --py: 0;
+}
+
+/* Pointer parallax. --depth is how many pixels the layer travels. */
+.layer {
+  translate: calc(var(--px) * var(--depth) * 1px)
+    calc(var(--py) * var(--depth) * 1px);
+  transition: translate 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ambient background */
+.glow {
+  animation: drift 16s ease-in-out infinite alternate;
+}
+/* Keeps the orbits from running behind the heading. */
+.orbits {
+  mask-image: linear-gradient(to bottom, transparent 40%, black 58%);
+}
+.orbit {
+  animation: spin 48s linear infinite;
+}
+.orbitReverse {
+  animation: spin 70s linear infinite reverse;
+}
+.twinkle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Story */
+.scan {
+  opacity: 0;
+  animation: scan var(--loop) ease-in-out infinite;
+}
+.spark {
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: fly var(--loop) cubic-bezier(0.45, 0, 0.3, 1) infinite backwards;
+}
+.pop {
+  animation: pop var(--loop) infinite backwards;
+}
+.wipe {
+  animation: wipe var(--loop) infinite backwards;
+}
+.grow {
+  transform-origin: bottom;
+  animation: grow var(--loop) infinite backwards;
+}
+.burst {
+  opacity: 0;
+  animation: burst var(--loop) ease-out infinite;
+}
+
+@keyframes drift {
+  to {
+    transform: translate(12%, 10%) scale(1.25);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.6) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-6px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(8px) rotate(1.5deg);
+  }
+}
+@keyframes scan {
+  0%,
+  3% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  6% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 1;
+  }
+  21%,
+  100% {
+    opacity: 0;
+    transform: translateY(8.5rem);
+  }
+}
+@keyframes fly {
+  0% {
+    opacity: 0;
+    offset-distance: 0%;
+    transform: scale(0.4);
+  }
+  2% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  9% {
+    opacity: 1;
+  }
+  12%,
+  100% {
+    opacity: 0;
+    offset-distance: 100%;
+    transform: scale(0.3);
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  3% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  5%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes wipe {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  6%,
+  62% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes grow {
+  0% {
+    transform: scaleY(0);
+  }
+  4% {
+    transform: scaleY(1.1);
+  }
+  6%,
+  62% {
+    transform: scaleY(1);
+  }
+  65%,
+  100% {
+    transform: scaleY(0);
+  }
+}
+@keyframes burst {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(0.5rem) scale(1);
+  }
+  8%,
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(3.5rem) scale(0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel *,
+  .panel {
+    animation: none !important;
+  }
+  .layer {
+    translate: none;
+    transition: none;
+  }
+}

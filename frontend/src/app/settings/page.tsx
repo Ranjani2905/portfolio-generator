@@ -24,11 +24,20 @@ import {
   Trash2,
   User,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { formatBytes, formatRelativeDate } from "@/lib/utils";
 import { apiFetch } from "@/lib/api";
-import { StudioBackdrop } from "@/components/ui/StudioBackdrop";
+import {
+  PageHeader,
+  PageLoader,
+  PageShell,
+} from "@/components/ui/PageShell";
+import {
+  BACK_PILL,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  BTN_SM,
+  INPUT_COMPACT,
+} from "@/components/ui/styles";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 interface ResumeRow {
@@ -305,27 +314,16 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-        <StudioBackdrop showDoodles />
-        <Navbar />
-        <div className="relative z-10 flex-1 flex items-center justify-center p-12">
-          <div className="rounded-3xl border border-slate-200/90 bg-white/85 backdrop-blur-xl px-8 py-10 text-center shadow-lg space-y-3">
-            <Loader2 className="h-7 w-7 animate-spin text-brand-600 mx-auto" />
-            <div className="text-sm font-semibold text-slate-800">
-              Loading account settings...
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageShell>
+        <PageLoader label="Loading account settings..." />
+      </PageShell>
     );
   }
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-      <StudioBackdrop showDoodles />
-      <Navbar />
+    <PageShell>
 
-      <main className="relative z-10 mx-auto max-w-5xl w-full px-4 py-10 sm:px-6 space-y-7 flex-1">
+      <main className="relative z-10 mx-auto max-w-5xl w-full px-4 py-10 sm:px-6 lg:px-8 space-y-7 flex-1">
         {/* Top Context Header */}
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -336,7 +334,7 @@ export default function SettingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/85 backdrop-blur-sm px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:border-slate-300 transition shadow-2xs"
+              className={BACK_PILL}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Dashboard
@@ -347,18 +345,12 @@ export default function SettingsPage() {
             </span>
           </div>
 
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-              Account{" "}
-              <span className="landing-gradient-pan bg-gradient-to-r from-brand-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent">
-                Settings
-              </span>
-            </h1>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Manage your profile identity, password security, active sessions,
-              stored resume files, and account data retention.
-            </p>
-          </div>
+          <PageHeader
+            size="md"
+            title="Account"
+            accent="Settings"
+            subtitle="Manage your profile identity, password security, active sessions, stored resume files, and account data retention."
+          />
         </motion.div>
 
         {/* Profile & Change Password Side-by-Side */}
@@ -491,7 +483,7 @@ export default function SettingsPage() {
                       onChange={(e) => setNewEmailInput(e.target.value)}
                       placeholder="New email address"
                       aria-label="New email address"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none"
+                      className={INPUT_COMPACT}
                     />
                     {hasPassword && (
                       <input
@@ -500,14 +492,14 @@ export default function SettingsPage() {
                         onChange={(e) => setChangeEmailPassword(e.target.value)}
                         placeholder="Confirm current password"
                         aria-label="Confirm current password for email change"
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-brand-500 focus:outline-none"
+                        className={INPUT_COMPACT}
                       />
                     )}
                     <button
                       type="button"
                       onClick={handleRequestEmailChange}
                       disabled={changeEmailBusy}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50"
+                      className={`${BTN_PRIMARY} ${BTN_SM}`}
                     >
                       {changeEmailBusy && (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -525,7 +517,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="tpl-card-gleam inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-50 transition"
+                className={`${BTN_PRIMARY} ${BTN_SM}`}
               >
                 {savingProfile ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -706,7 +698,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={savingPassword}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-brand-600 disabled:opacity-50 transition"
+                className={`${BTN_PRIMARY} ${BTN_SM}`}
               >
                 {savingPassword ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -757,7 +749,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={() => setConfirmRevokeSessions(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition"
+              className={`${BTN_SECONDARY} ${BTN_SM}`}
             >
               <LogOut className="h-3.5 w-3.5" />
               Sign out all other sessions
@@ -896,8 +888,6 @@ export default function SettingsPage() {
         </motion.section>
       </main>
 
-      <Footer />
-
       <ConfirmModal
         open={Boolean(pendingResume)}
         title="Delete Uploaded Resume"
@@ -931,6 +921,6 @@ export default function SettingsPage() {
         onConfirm={confirmRevokeAllSessions}
         onCancel={() => setConfirmRevokeSessions(false)}
       />
-    </div>
+    </PageShell>
   );
 }

@@ -11,8 +11,13 @@ import {
   Sparkles,
   Loader2,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { PageHeader, PageLoader, PageShell } from "@/components/ui/PageShell";
+import {
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+  BTN_SM,
+  CARD,
+} from "@/components/ui/styles";
 import { apiFetch } from "@/lib/api";
 import {
   SAMPLE_PORTFOLIO_DATA,
@@ -27,7 +32,7 @@ function TemplatesGalleryInner() {
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [previewTplId, setPreviewTplId] = useState<string | null>(
-    initialPreview
+    initialPreview,
   );
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [selecting, setSelecting] = useState<string | null>(null);
@@ -46,7 +51,7 @@ function TemplatesGalleryInner() {
   const filtered = useMemo(() => {
     if (selectedCategory === "All") return TEMPLATES_CATALOG;
     return TEMPLATES_CATALOG.filter((t) =>
-      t.categories.includes(selectedCategory)
+      t.categories.includes(selectedCategory),
     );
   }, [selectedCategory]);
 
@@ -81,22 +86,17 @@ function TemplatesGalleryInner() {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 flex-1 w-full">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
-            10 Distinct Portfolio Templates
-          </h1>
-          <p className="mt-2 text-slate-600 max-w-2xl">
-            Every template renders the exact same portfolio schema with unique
-            layout, typography, and visual hierarchy. Preview live on desktop or
-            mobile before choosing.
-          </p>
-        </div>
-      </div>
+    <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <PageHeader
+        align="center"
+        eyebrow="Template Gallery"
+        title="10 Distinct"
+        accent="Portfolio Templates"
+        subtitle="Every template renders the exact same portfolio schema with unique layout, typography, and visual hierarchy. Preview live on desktop or mobile before choosing."
+      />
 
       {/* Category Filter */}
-      <div className="mt-8 flex flex-wrap gap-2">
+      <div className="mt-8 flex flex-wrap justify-center gap-2">
         {categories.map((cat) => (
           <button
             key={cat}
@@ -117,7 +117,7 @@ function TemplatesGalleryInner() {
         {filtered.map((tpl, index) => (
           <div
             key={tpl.id}
-            className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between"
+            className={`${CARD} overflow-hidden flex flex-col justify-between`}
           >
             <div>
               {/* Mini live visual preview thumbnail */}
@@ -145,13 +145,17 @@ function TemplatesGalleryInner() {
 
               <div className="p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-bold text-slate-900">{tpl.name}</h2>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {tpl.name}
+                  </h2>
                   <span
                     style={{ backgroundColor: tpl.previewAccent }}
                     className="h-3.5 w-3.5 rounded-full shrink-0 border border-white shadow"
                   />
                 </div>
-                <p className="mt-1.5 text-sm text-slate-600">{tpl.description}</p>
+                <p className="mt-1.5 text-sm text-slate-600">
+                  {tpl.description}
+                </p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {tpl.categories
                     .filter((c) => c !== "All")
@@ -170,14 +174,14 @@ function TemplatesGalleryInner() {
             <div className="px-5 pb-5 flex items-center gap-2">
               <button
                 onClick={() => setPreviewTplId(tpl.id)}
-                className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className={`${BTN_SECONDARY} flex-1 px-3 py-2 text-xs`}
               >
-                Desktop / Mobile Preview
+                Live Preview
               </button>
               <button
                 onClick={() => handleSelectTemplate(tpl.id)}
                 disabled={Boolean(selecting)}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                className={`${BTN_PRIMARY} flex-1 px-3 py-2 text-xs`}
               >
                 {selecting === tpl.id ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -204,10 +208,10 @@ function TemplatesGalleryInner() {
             </div>
 
             <div className="flex items-center gap-2">
-              <div className="flex rounded-lg bg-slate-800 p-1">
+              <div className="flex rounded-xl bg-slate-800 p-1">
                 <button
                   onClick={() => setDevice("desktop")}
-                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ${
                     device === "desktop"
                       ? "bg-brand-600 text-white"
                       : "text-slate-300"
@@ -217,7 +221,7 @@ function TemplatesGalleryInner() {
                 </button>
                 <button
                   onClick={() => setDevice("mobile")}
-                  className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium ${
                     device === "mobile"
                       ? "bg-brand-600 text-white"
                       : "text-slate-300"
@@ -229,7 +233,7 @@ function TemplatesGalleryInner() {
               <button
                 onClick={() => handleSelectTemplate(activePreview.id)}
                 disabled={Boolean(selecting)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                className={`${BTN_PRIMARY} ${BTN_SM}`}
               >
                 {selecting === activePreview.id && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -240,6 +244,7 @@ function TemplatesGalleryInner() {
               </button>
               <button
                 onClick={() => setPreviewTplId(null)}
+                aria-label="Close preview"
                 className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
               >
                 <X className="h-5 w-5" />
@@ -250,7 +255,9 @@ function TemplatesGalleryInner() {
           <div className="flex-1 overflow-auto p-4 sm:p-8 flex justify-center">
             <div
               className={`bg-white shadow-2xl overflow-auto rounded-2xl transition-all duration-300 ${
-                device === "mobile" ? "w-[390px] max-w-full" : "w-full max-w-6xl"
+                device === "mobile"
+                  ? "w-[390px] max-w-full"
+                  : "w-full max-w-6xl"
               }`}
             >
               <PortfolioRenderer
@@ -269,12 +276,10 @@ function TemplatesGalleryInner() {
 
 export default function TemplatesPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar />
-      <Suspense fallback={<div className="p-12 text-center">Loading templates...</div>}>
+    <PageShell>
+      <Suspense fallback={<PageLoader label="Loading templates..." />}>
         <TemplatesGalleryInner />
       </Suspense>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

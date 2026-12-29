@@ -91,14 +91,14 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
             <>
               <Link
                 href="/create"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition"
               >
                 <Plus className="h-4 w-4" />
                 Create Portfolio
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 <LayoutDashboard className="h-4 w-4" />
                 Dashboard
@@ -106,7 +106,7 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
               <Link
                 href="/settings"
                 aria-label="Account Settings"
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
               >
                 <Settings className="h-4 w-4" />
               </Link>
@@ -115,7 +115,7 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
                 disabled={loggingOut}
                 title="Log out"
                 aria-label="Log out"
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-rose-600 disabled:opacity-50"
+                className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 hover:text-rose-600 disabled:opacity-50"
               >
                 {loggingOut ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -128,13 +128,13 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
             <>
               <Link
                 href="/login"
-                className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
               >
                 Log in
               </Link>
               <Link
                 href="/signup"
-                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition"
+                className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition"
               >
                 Create My Portfolio
               </Link>
@@ -144,7 +144,7 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
 
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+          className="md:hidden rounded-xl p-2 text-slate-600 hover:bg-slate-100"
           aria-label="Toggle Menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -158,7 +158,7 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               {item.label}
             </Link>
@@ -169,21 +169,21 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg bg-slate-100 px-3 py-2 text-center text-sm font-medium text-slate-800"
+                  className="rounded-xl bg-slate-100 px-3 py-2 text-center text-sm font-medium text-slate-800"
                 >
                   Dashboard
                 </Link>
                 <Link
                   href="/create"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg bg-brand-600 px-3 py-2 text-center text-sm font-semibold text-white"
+                  className="rounded-xl bg-brand-600 px-3 py-2 text-center text-sm font-semibold text-white"
                 >
                   Create Portfolio
                 </Link>
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-rose-600 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-rose-600 disabled:opacity-50"
                 >
                   {loggingOut && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {loggingOut ? "Logging out..." : "Log out"}
@@ -194,14 +194,14 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg border border-slate-200 px-3 py-2 text-center text-sm font-medium text-slate-700"
+                  className="rounded-xl border border-slate-200 px-3 py-2 text-center text-sm font-medium text-slate-700"
                 >
                   Log in
                 </Link>
                 <Link
                   href="/signup"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg bg-brand-600 px-3 py-2 text-center text-sm font-semibold text-white"
+                  className="rounded-xl bg-brand-600 px-3 py-2 text-center text-sm font-semibold text-white"
                 >
                   Create My Portfolio
                 </Link>

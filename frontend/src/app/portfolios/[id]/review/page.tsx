@@ -30,8 +30,8 @@ import {
   ScanText,
   ShieldCheck,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import { PageLoader, PageShell } from "@/components/ui/PageShell";
+import { BTN_PRIMARY, BTN_SECONDARY, BTN_SM } from "@/components/ui/styles";
 import {
   calculateCompleteness,
   PortfolioData,
@@ -349,21 +349,12 @@ export default function PortfolioReviewPage() {
 
   if (loading || !data || !settings) {
     return (
-      <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-        <ReviewFloatingDoodles />
-        <Navbar />
-        <div className="relative z-10 flex-1 flex items-center justify-center p-12">
-          <div className="rounded-3xl border border-slate-200/90 bg-white/85 backdrop-blur-xl px-8 py-10 text-center shadow-lg space-y-3">
-            <Loader2 className="h-7 w-7 animate-spin text-brand-600 mx-auto" />
-            <div className="text-sm font-semibold text-slate-800">
-              Loading portfolio review workspace...
-            </div>
-            <div className="text-xs text-slate-500">
-              Preparing your verified sections and ATS checks
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageShell backdrop={<ReviewFloatingDoodles />}>
+        <PageLoader
+          label="Loading portfolio review workspace..."
+          hint="Preparing your verified sections and ATS checks"
+        />
+      </PageShell>
     );
   }
 
@@ -371,9 +362,7 @@ export default function PortfolioReviewPage() {
   const uncertainSet = new Set(data.uncertainFields || []);
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-      <ReviewFloatingDoodles />
-      <Navbar />
+    <PageShell backdrop={<ReviewFloatingDoodles />}>
 
       {/* Top Sticky Studio Action Bar */}
       <div className="sticky top-16 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl px-4 py-3 shadow-2xs">
@@ -869,7 +858,7 @@ export default function PortfolioReviewPage() {
                     });
                     setNewSkill("");
                   }}
-                  className="shrink-0 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-600 transition"
+                  className={`${BTN_SECONDARY} ${BTN_SM} shrink-0`}
                 >
                   Add
                 </button>
@@ -1622,7 +1611,7 @@ export default function PortfolioReviewPage() {
                 type="button"
                 onClick={handleOptimizeRole}
                 disabled={aiBusy === "role-opt"}
-                className="tpl-card-gleam w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-brand-600 disabled:opacity-50 transition"
+                className={`${BTN_PRIMARY} ${BTN_SM} w-full`}
               >
                 {aiBusy === "role-opt" && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1730,8 +1719,6 @@ export default function PortfolioReviewPage() {
         </div>
       </main>
 
-      <Footer />
-
       {/* AI Diff Approval Modal (Accept / Reject / Edit) */}
       <AnimatePresence>
         {suggestion && (
@@ -1813,6 +1800,6 @@ export default function PortfolioReviewPage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </PageShell>
   );
 }

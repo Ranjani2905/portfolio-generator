@@ -24,10 +24,13 @@ import {
   MailWarning,
   Sparkles,
 } from "lucide-react";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
 import { formatRelativeDate } from "@/lib/utils";
-import { StudioBackdrop } from "@/components/ui/StudioBackdrop";
+import {
+  Eyebrow,
+  GradientText,
+  PageLoader,
+  PageShell,
+} from "@/components/ui/PageShell";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 interface PortfolioSummary {
@@ -173,27 +176,16 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-        <StudioBackdrop showDoodles />
-        <Navbar />
-        <div className="relative z-10 flex-1 flex items-center justify-center p-12">
-          <div className="rounded-3xl border border-slate-200/90 bg-white/85 backdrop-blur-xl px-8 py-10 text-center shadow-lg space-y-3">
-            <Loader2 className="h-7 w-7 animate-spin text-brand-600 mx-auto" />
-            <div className="text-sm font-semibold text-slate-800">
-              Loading your studio dashboard...
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageShell>
+        <PageLoader label="Loading your studio dashboard..." />
+      </PageShell>
     );
   }
 
   const publishedCount = portfolios.filter((p) => p.status === "PUBLISHED").length;
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-gradient-to-b from-indigo-50/55 via-slate-50 to-white">
-      <StudioBackdrop showDoodles />
-      <Navbar initialUser={user} />
+    <PageShell user={user}>
 
       <main className="relative z-10 mx-auto max-w-7xl w-full px-4 py-10 sm:px-6 lg:px-8 space-y-10 flex-1">
         {user?.emailVerified === false && (
@@ -237,15 +229,12 @@ export default function DashboardPage() {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-700 mb-2.5">
-                <Sparkles className="h-3.5 w-3.5" />
-                Creator Studio
-              </span>
+              <div className="mb-2.5">
+                <Eyebrow icon={Sparkles}>Creator Studio</Eyebrow>
+              </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
                 Welcome back,{" "}
-                <span className="landing-gradient-pan bg-gradient-to-r from-brand-600 via-violet-600 to-indigo-500 bg-clip-text text-transparent">
-                  {user?.name}
-                </span>
+                <GradientText>{user?.name}</GradientText>
               </h1>
               <p className="mt-1 text-sm text-slate-600">
                 Manage your portfolio drafts, templates, analytics, and uploaded
@@ -541,8 +530,6 @@ export default function DashboardPage() {
         )}
       </main>
 
-      <Footer />
-
       <ConfirmModal
         open={Boolean(pendingDelete)}
         title="Delete Portfolio"
@@ -556,6 +543,6 @@ export default function DashboardPage() {
         onConfirm={confirmDeletePortfolio}
         onCancel={() => setPendingDelete(null)}
       />
-    </div>
+    </PageShell>
   );
 }
