@@ -8,12 +8,18 @@ export function configureApp(app: INestApplication): void {
   }
   app.use(cookieParser());
 
-  const allowedOrigins = (
-    process.env.FRONTEND_URL || "http://localhost:3000"
-  )
+  const configuredOrigins = (process.env.FRONTEND_URL || "")
     .split(",")
     .map((o) => o.trim().replace(/\/+$/, ""))
     .filter(Boolean);
+
+  const allowedOrigins = Array.from(
+    new Set([
+      "http://localhost:3000",
+      "https://frontend-omega-sable-15.vercel.app",
+      ...configuredOrigins,
+    ])
+  );
 
   app.enableCors({
     origin: allowedOrigins,

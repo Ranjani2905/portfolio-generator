@@ -53,12 +53,22 @@ export function truncateSeoText(value: string, maxLength = 160): string {
 }
 
 export function getAppBaseUrl(): string {
-  const raw =
+  const configuredAppUrl = (
     process.env.NEXT_PUBLIC_APP_URL ||
     process.env.SITE_URL ||
+    ""
+  ).trim();
+  const isLocalConfigured = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
+    configuredAppUrl
+  );
+
+  const raw =
+    (configuredAppUrl && !(process.env.VERCEL && isLocalConfigured)
+      ? configuredAppUrl
+      : "") ||
     process.env.VERCEL_PROJECT_PRODUCTION_URL ||
     process.env.VERCEL_URL ||
-    "http://localhost:3000";
+    (process.env.VERCEL ? "https://frontend-omega-sable-15.vercel.app" : "http://localhost:3000");
 
   const trimmed = raw.trim().replace(/\/+$/, "");
   const withProtocol = /^https?:\/\//i.test(trimmed)

@@ -1,17 +1,34 @@
 const TOKEN_STORAGE_KEY = "portfolia_auth_token";
+const DEFAULT_LOCAL_API_URL = "http://localhost:4000";
+const DEFAULT_VERCEL_API_URL = "https://backend-alpha-gules-67.vercel.app";
+
+function isLocalhostUrl(url: string): boolean {
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url.trim());
+}
 
 export function getApiBaseUrl(): string {
   if (typeof window === "undefined") {
-    return (
+    const envUrl = (
       process.env.BACKEND_INTERNAL_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
-      "http://localhost:4000"
-    ).replace(/\/+$/, "");
+      ""
+    ).trim();
+    if (envUrl && !(process.env.VERCEL && isLocalhostUrl(envUrl))) {
+      return envUrl.replace(/\/+$/, "");
+    }
+    return process.env.VERCEL ? DEFAULT_VERCEL_API_URL : DEFAULT_LOCAL_API_URL;
   }
-  return (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(
-    /\/+$/,
-    ""
-  );
+
+  const envPublicUrl = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  const isLocalBrowser =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+
+  if (envPublicUrl && (isLocalBrowser || !isLocalhostUrl(envPublicUrl))) {
+    return envPublicUrl.replace(/\/+$/, "");
+  }
+
+  return isLocalBrowser ? DEFAULT_LOCAL_API_URL : DEFAULT_VERCEL_API_URL;
 }
 
 export function buildApiUrl(path: string): string {

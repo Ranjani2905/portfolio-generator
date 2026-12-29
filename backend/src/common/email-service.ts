@@ -53,14 +53,26 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
+const DEFAULT_VERCEL_FRONTEND_URL = "https://frontend-omega-sable-15.vercel.app";
+
 export function getPrimaryFrontendUrl(): string {
-  const configured = process.env.FRONTEND_URL || "http://localhost:3000";
-  const firstOrigin =
-    configured
-      .split(",")
-      .map((s) => s.trim())
-      .find(Boolean) || "http://localhost:3000";
-  return firstOrigin.replace(/\/+$/, "");
+  const configured = (process.env.FRONTEND_URL || "").trim();
+  const firstOrigin = configured
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .find(Boolean);
+
+  const isLocalhost =
+    firstOrigin &&
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(firstOrigin);
+
+  if (firstOrigin && !(process.env.VERCEL && isLocalhost)) {
+    return firstOrigin;
+  }
+
+  return process.env.VERCEL
+    ? DEFAULT_VERCEL_FRONTEND_URL
+    : "http://localhost:3000";
 }
 
 function getResendConfig(): { apiKey: string; from: string } {
