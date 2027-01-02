@@ -93,6 +93,39 @@ export function groupSkillsByCategory(
   return Array.from(map.entries());
 }
 
+/** Luminance with 4.5:1 contrast against white and against the dark page backgrounds. */
+const MID_LUMINANCE = 0.18;
+
+function luminance(rgb: number[]): number {
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Keeps an accent readable on the page it sits on: lightened when too dark for
+ * a dark page ("dark"), deepened when too pale for a white one ("light").
+ * Returns hex because templates append an alpha suffix to it.
+ */
+export function readableAccent(hex: string, page: "dark" | "light"): string {
+  const match = /^#([0-9a-f]{6})$/i.exec(hex);
+  if (!match) return hex;
+  let rgb = [0, 2, 4].map((i) => parseInt(match[1].slice(i, i + 2), 16));
+  const target = page === "dark" ? 255 : 0;
+  const ok = () =>
+    page === "dark"
+      ? luminance(rgb) >= MID_LUMINANCE
+      : luminance(rgb) <= MID_LUMINANCE;
+  while (!ok()) {
+    rgb = rgb.map((v) => v + (target - v) * 0.04);
+  }
+  return `#${rgb
+    .map((v) => Math.round(v).toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
 export function getInitials(name: string): string {
   return (
     name

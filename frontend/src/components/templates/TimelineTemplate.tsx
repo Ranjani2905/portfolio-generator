@@ -16,6 +16,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -23,6 +24,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -30,10 +32,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  SkillGlyph,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { ThemeDoodleBackdrop } from "./template-visuals";
+import { TrackSkills } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -58,13 +58,14 @@ export function TimelineTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#2563eb";
   const { isDark, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#2563eb";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -376,7 +377,9 @@ export function TimelineTemplate({
                                 .filter(Boolean)
                                 .join(" – ")}
                             </span>
-                            <h3 className={`mt-1 text-lg font-bold ${headingCls}`}>
+                            <h3
+                              className={`mt-1 text-lg font-bold ${headingCls}`}
+                            >
                               {exp.role}
                               {exp.company ? ` · ${exp.company}` : ""}
                             </h3>
@@ -421,7 +424,9 @@ export function TimelineTemplate({
                                 .filter(Boolean)
                                 .join(" – ")}
                             </span>
-                            <h3 className={`mt-1 text-lg font-bold ${headingCls}`}>
+                            <h3
+                              className={`mt-1 text-lg font-bold ${headingCls}`}
+                            >
                               {edu.institution}
                             </h3>
                             <p className={`text-sm ${bodyCls}`}>
@@ -445,7 +450,7 @@ export function TimelineTemplate({
           if (key === "projects") {
             return (
               <TemplateSectionReveal key={key} id="projects">
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-4">
+                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4">
                   Key Projects
                 </h2>
                 <div className="tpl-grid-2">
@@ -474,6 +479,11 @@ export function TimelineTemplate({
                       <p className={`mt-1.5 text-xs ${bodyCls}`}>
                         {p.description}
                       </p>
+                      <HighlightList
+                        items={p.highlights}
+                        accentColor={accent}
+                        className={`${bodyCls}`}
+                      />
                     </InteractiveCard>
                   ))}
                 </div>
@@ -484,43 +494,14 @@ export function TimelineTemplate({
           if (key === "skills") {
             return (
               <TemplateSectionReveal key={key} id="skills">
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-4">
+                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4">
                   Skills &amp; Domain Stack
                 </h2>
-                <div className="space-y-3">
-                  {groupSkillsByCategory(data.skills).map(([cat, list]) => (
-                    <div
-                      key={cat}
-                      className={`flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 rounded-xl border p-3.5 ${cardCls}`}
-                    >
-                      <span
-                        style={{ color: accent }}
-                        className="w-32 shrink-0 text-xs font-bold uppercase tracking-wider"
-                      >
-                        {cat}
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {list.map((s) => (
-                          <span
-                            key={s.id}
-                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                              isDark
-                                ? "border-slate-800 bg-slate-950 text-slate-200"
-                                : "border-slate-200 bg-slate-50 text-slate-800"
-                            }`}
-                          >
-                            <SkillGlyph
-                              name={s.name}
-                              className="h-3 w-3"
-                              style={{ color: accent }}
-                            />
-                            {s.name}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <TrackSkills
+                  groups={groupSkillsByCategory(data.skills)}
+                  accentColor={accent}
+                  isDark={isDark}
+                />
               </TemplateSectionReveal>
             );
           }
@@ -528,7 +509,7 @@ export function TimelineTemplate({
           if (key === "certifications" || key === "achievements") {
             return (
               <TemplateSectionReveal key={key} id={key}>
-                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-400 mb-4 capitalize">
+                <h2 className="text-sm font-bold uppercase tracking-widest text-slate-500 mb-4 capitalize">
                   {key}
                 </h2>
                 <div className="tpl-grid-2">

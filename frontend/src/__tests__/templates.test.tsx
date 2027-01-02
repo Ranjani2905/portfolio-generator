@@ -1,11 +1,26 @@
 import React from "react";
 import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { PortfolioRenderer } from "@/components/templates/PortfolioRenderer";
 import {
   SAMPLE_PORTFOLIO_DATA,
   TEMPLATES_CATALOG,
 } from "@/lib/templates-catalog";
+import { readableAccent } from "@/components/templates/types";
+
+describe("readableAccent", () => {
+  it("lightens dark accents on dark pages and deepens pale ones on light pages", () => {
+    expect(readableAccent("#1e293b", "dark")).not.toBe("#1e293b");
+    expect(readableAccent("#22d3ee", "light")).not.toBe("#22d3ee");
+    expect(readableAccent("#1e293b", "dark")).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it("leaves accents that already read well, and unknown formats, alone", () => {
+    expect(readableAccent("#22d3ee", "dark")).toBe("#22d3ee");
+    expect(readableAccent("#1e293b", "light")).toBe("#1e293b");
+    expect(readableAccent("teal", "dark")).toBe("teal");
+  });
+});
 
 describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
   it("contains 10 distinct templates in catalog", () => {
@@ -44,7 +59,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
     expect(screen.queryByText("TraceFlow Observability")).not.toBeInTheDocument();
   });
 
-  it("renders Minimal Professional hero, snapshot stats, and interactive skill filter", () => {
+  it("renders Minimal Professional hero, snapshot stats, and grouped skills table", () => {
     const tpl = TEMPLATES_CATALOG[0];
     const { container } = render(
       <PortfolioRenderer
@@ -60,11 +75,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
     expect(screen.getByText("Get in Touch")).toBeInTheDocument();
     expect(screen.getByText("Profile Brief")).toBeInTheDocument();
 
-    // Filter skills by a category button and ensure other skills filter out cleanly
-    const frontendBtn = screen.getByRole("button", { name: "Frontend" });
-    fireEvent.click(frontendBtn);
-    expect(screen.getByText("React & Next.js")).toBeInTheDocument();
-    expect(screen.queryByText("PostgreSQL & Redis")).not.toBeInTheDocument();
+    expect(container.querySelector("#skills dl")).toBeInTheDocument();
   });
 
   it.each(TEMPLATES_CATALOG)(
@@ -248,7 +259,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
     expect(screen.getByText("Read Monograph")).toBeInTheDocument();
   });
 
-  it("renders visual skill tiles, experience/cert split, and education grade badge", () => {
+  it("renders the stack as a code file, experience/cert split, and education grade badge", () => {
     const tpl = TEMPLATES_CATALOG.find((t) => t.id === "developer-dark")!;
     const { container } = render(
       <PortfolioRenderer
@@ -258,7 +269,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
       />
     );
 
-    expect(container.querySelector(".tpl-skill-grid")).toBeInTheDocument();
+    expect(screen.getByText("stack.ts", { selector: "#skills *" })).toBeInTheDocument();
     expect(container.querySelector(".tpl-exp-cert-split")).toBeInTheDocument();
     expect(screen.getByText("Workshops & Certifications")).toBeInTheDocument();
     expect(screen.getByText("3.85 GPA")).toBeInTheDocument();
@@ -287,7 +298,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
   });
 
   it("renders unique structural patterns across Minimal, Creative, Visual Showcase, Executive, Modern Gradient, Glass, and Editorial templates", () => {
-    // Minimal Professional: Swiss 4-column % grid + numbered discipline cards
+    // Minimal Professional: ruled Swiss skills table
     const minTpl = TEMPLATES_CATALOG.find((t) => t.id === "minimal-professional")!;
     const { unmount: u1, container: c1 } = render(
       <PortfolioRenderer
@@ -296,11 +307,10 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
         settings={minTpl.defaultConfig}
       />
     );
-    expect(c1.querySelector(".tpl-grid-4")).toBeInTheDocument();
-    expect(screen.getByText("Disciplines & Focus Areas")).toBeInTheDocument();
+    expect(c1.querySelector(".tpl-skill-names")).toBeInTheDocument();
     u1();
 
-    // Creative Designer: Marquee ticker + accordion craft + inverted bio band
+    // Creative Designer: Marquee ticker + skills type wall + inverted bio band
     const creTpl = TEMPLATES_CATALOG.find((t) => t.id === "creative-designer")!;
     const { unmount: u2, container: c2 } = render(
       <PortfolioRenderer
@@ -338,7 +348,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
     expect(screen.getByText("I.")).toBeInTheDocument();
     u4();
 
-    // Glassmorphism: Radial Mastery rings
+    // Glassmorphism: frosted skill panes
     const glassTpl = TEMPLATES_CATALOG.find((t) => t.id === "glassmorphism")!;
     const { unmount: u5 } = render(
       <PortfolioRenderer
@@ -347,7 +357,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
         settings={glassTpl.defaultConfig}
       />
     );
-    expect(screen.getByText("Skills · Radial Mastery")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Skills" })).toBeInTheDocument();
     u5();
 
     // Editorial Style: Broadsheet plates
@@ -363,6 +373,41 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
     u6();
   });
 
+  describe.each(TEMPLATES_CATALOG)("with a heavy resume in '$name'", (tpl) => {
+    const categories = ["Languages", "Frontend", "Cloud & DevOps", "Soft Skills"];
+    const skills = Array.from({ length: 32 }, (_, i) => ({
+      id: `heavy-${i}`,
+      name: `Skill ${i + 1}`,
+      category: categories[i % categories.length],
+    }));
+    const renderHeavy = () =>
+      render(
+        <PortfolioRenderer
+          templateId={tpl.id}
+          data={{ ...SAMPLE_PORTFOLIO_DATA, skills }}
+          settings={tpl.defaultConfig}
+        />
+      );
+
+    it("shows all 32 skills without a click and invents no proficiency", () => {
+      const { container } = renderHeavy();
+      const section = container.querySelector<HTMLElement>("#skills")!;
+      for (const skill of skills) {
+        expect(within(section).getByText(skill.name)).toBeInTheDocument();
+      }
+      expect(section.textContent).not.toMatch(/\d%|Core Medium|\b(Expert|Advanced|Intermediate)\b/);
+    });
+
+    it("shows every achievement bullet for each job", () => {
+      renderHeavy();
+      for (const job of SAMPLE_PORTFOLIO_DATA.experience) {
+        for (const bullet of job.highlights) {
+          expect(screen.getByText(bullet)).toBeInTheDocument();
+        }
+      }
+    });
+  });
+
   it("omits optional sections when unpopulated across Student, Minimal, and Timeline templates", () => {
     for (const id of ["student-fresher", "minimal-professional", "timeline"]) {
       const tpl = TEMPLATES_CATALOG.find((t) => t.id === id)!;
@@ -375,7 +420,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
       );
       expect(screen.queryByText("Volunteer Experience")).not.toBeInTheDocument();
       expect(
-        screen.queryByRole("heading", { name: "Languages" })
+        screen.queryByRole("heading", { name: "Languages", level: 2 })
       ).not.toBeInTheDocument();
       expect(screen.queryByText("Interests & Hobbies")).not.toBeInTheDocument();
       expect(screen.queryByText("Relevant Subjects")).not.toBeInTheDocument();
@@ -451,7 +496,7 @@ describe("All 10 Portfolio Templates Rendering (Section 6 & 16)", () => {
         screen.getByText("Managed weekend pantry distribution schedules")
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("heading", { name: "Languages" })
+        screen.getByRole("heading", { name: "Languages", level: 2 })
       ).toBeInTheDocument();
       expect(screen.getByText("Spanish")).toBeInTheDocument();
       expect(screen.getByText("Professional")).toBeInTheDocument();

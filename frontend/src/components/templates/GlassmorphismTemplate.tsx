@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   ExternalLink,
-  Layers,
   MapPin,
   Menu,
   Sparkles,
@@ -16,6 +15,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -23,6 +23,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -30,10 +31,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  RadialGlassSkillGrid,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { ThemeDoodleBackdrop } from "./template-visuals";
+import { FrostedPaneSkills } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -58,13 +57,14 @@ export function GlassmorphismTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#a855f7";
   const { isDark, toggleTheme } = useTemplateTheme(
     true,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#a855f7";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -239,7 +239,9 @@ export function GlassmorphismTemplate({
 
               {leadExcerpt && (
                 <HeroFadeUp delay={0.19}>
-                  <p className={`mt-3 text-sm sm:text-base leading-relaxed ${bodyCls}`}>
+                  <p
+                    className={`mt-3 text-sm sm:text-base leading-relaxed ${bodyCls}`}
+                  >
                     {leadExcerpt}
                   </p>
                 </HeroFadeUp>
@@ -248,7 +250,9 @@ export function GlassmorphismTemplate({
               <HeroFadeUp delay={0.24}>
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   <a
-                    href={data.projects.length > 0 ? "#projects" : "#experience"}
+                    href={
+                      data.projects.length > 0 ? "#projects" : "#experience"
+                    }
                     style={{ backgroundColor: accent }}
                     className="group inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg transition hover:-translate-y-0.5"
                   >
@@ -257,7 +261,9 @@ export function GlassmorphismTemplate({
                   </a>
                   <a
                     href="#contact"
-                    onClick={() => onTrackEvent?.("CONTACT_CLICK", "glass_hero")}
+                    onClick={() =>
+                      onTrackEvent?.("CONTACT_CLICK", "glass_hero")
+                    }
                     className={`inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-xs sm:text-sm font-semibold backdrop-blur ${glassCard}`}
                   >
                     Connect
@@ -315,7 +321,9 @@ export function GlassmorphismTemplate({
                         className={`mt-1 inline-flex items-center gap-1 text-xs ${mutedCls}`}
                       >
                         <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{data.personal.location}</span>
+                        <span className="truncate">
+                          {data.personal.location}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -369,21 +377,14 @@ export function GlassmorphismTemplate({
           if (key === "skills") {
             return (
               <TemplateSectionReveal key={key} id="skills">
-                <div
-                  className={`rounded-3xl border p-6 backdrop-blur-xl ${glassCard}`}
-                >
-                  <h2
-                    className={`flex items-center gap-2 text-xs font-bold uppercase tracking-widest mb-5 ${mutedCls}`}
-                  >
-                    <Layers style={{ color: accent }} className="h-4 w-4" />
-                    Skills · Radial Mastery
-                  </h2>
-                  <RadialGlassSkillGrid
-                    skills={data.skills}
-                    accentColor={accent}
-                    isDark={isDark}
-                  />
-                </div>
+                <h2 className={`mb-4 px-1 text-xl font-bold ${headingCls}`}>
+                  Skills
+                </h2>
+                <FrostedPaneSkills
+                  groups={groupSkillsByCategory(data.skills)}
+                  accentColor={accent}
+                  isDark={isDark}
+                />
               </TemplateSectionReveal>
             );
           }
@@ -419,6 +420,11 @@ export function GlassmorphismTemplate({
                       <p className={`mt-2 text-sm ${bodyCls}`}>
                         {p.description}
                       </p>
+                      <HighlightList
+                        items={p.highlights}
+                        accentColor={accent}
+                        className={`${bodyCls}`}
+                      />
                       {p.technologies.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-1.5">
                           {p.technologies.map((t, ti) => (
@@ -463,11 +469,11 @@ export function GlassmorphismTemplate({
                         <div className={`font-bold ${headingCls}`}>
                           {exp.role} {exp.company ? `· ${exp.company}` : ""}
                         </div>
-                        <span
-                          style={{ color: accent }}
-                          className="text-xs font-bold"
-                        >
-                          {[exp.startDate, exp.endDate || (exp.current ? "Present" : "")]
+                        <span className={`text-xs font-semibold ${bodyCls}`}>
+                          {[
+                            exp.startDate,
+                            exp.endDate || (exp.current ? "Present" : ""),
+                          ]
                             .filter(Boolean)
                             .join(" – ")}
                         </span>
@@ -477,6 +483,11 @@ export function GlassmorphismTemplate({
                           {exp.description}
                         </p>
                       )}
+                      <HighlightList
+                        items={exp.highlights}
+                        accentColor={accent}
+                        className={`${bodyCls}`}
+                      />
                     </InteractiveCard>
                   ))}
                 </div>
@@ -502,10 +513,17 @@ export function GlassmorphismTemplate({
                   <div className="tpl-grid-2">
                     {key === "education" &&
                       data.education.map((e) => (
-                        <div key={e.id} className={`rounded-2xl border p-4 ${glassCard}`}>
-                          <div className={`font-bold text-sm ${headingCls}`}>{e.institution}</div>
+                        <div
+                          key={e.id}
+                          className={`rounded-2xl border p-4 ${glassCard}`}
+                        >
+                          <div className={`font-bold text-sm ${headingCls}`}>
+                            {e.institution}
+                          </div>
                           <div className={`text-xs mt-1 ${bodyCls}`}>
-                            {[e.degree, e.field, e.grade].filter(Boolean).join(" · ")}
+                            {[e.degree, e.field, e.grade]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </div>
                           <EducationSubjectsList
                             subjects={e.subjects}
@@ -516,16 +534,34 @@ export function GlassmorphismTemplate({
                       ))}
                     {key === "certifications" &&
                       data.certifications.map((c) => (
-                        <div key={c.id} className={`rounded-2xl border p-4 ${glassCard}`}>
-                          <div className={`font-bold text-sm ${headingCls}`}>{c.name}</div>
-                          {c.issuer && <div className={`text-xs mt-0.5 ${mutedCls}`}>{c.issuer}</div>}
+                        <div
+                          key={c.id}
+                          className={`rounded-2xl border p-4 ${glassCard}`}
+                        >
+                          <div className={`font-bold text-sm ${headingCls}`}>
+                            {c.name}
+                          </div>
+                          {c.issuer && (
+                            <div className={`text-xs mt-0.5 ${mutedCls}`}>
+                              {c.issuer}
+                            </div>
+                          )}
                         </div>
                       ))}
                     {key === "achievements" &&
                       data.achievements.map((a) => (
-                        <div key={a.id} className={`rounded-2xl border p-4 ${glassCard}`}>
-                          <div className={`font-bold text-sm ${headingCls}`}>{a.title}</div>
-                          {a.description && <div className={`text-xs mt-0.5 ${mutedCls}`}>{a.description}</div>}
+                        <div
+                          key={a.id}
+                          className={`rounded-2xl border p-4 ${glassCard}`}
+                        >
+                          <div className={`font-bold text-sm ${headingCls}`}>
+                            {a.title}
+                          </div>
+                          {a.description && (
+                            <div className={`text-xs mt-0.5 ${mutedCls}`}>
+                              {a.description}
+                            </div>
+                          )}
                         </div>
                       ))}
                   </div>

@@ -2,17 +2,12 @@
 
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpen,
-  Menu,
-  X,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Menu, X } from "lucide-react";
 import {
   getFontClass,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -20,6 +15,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -32,6 +28,7 @@ import {
   EducationSubjectsList,
   OptionalPortfolioSections,
 } from "./OptionalPortfolioSections";
+import { BookIndexSkills } from "./skill-sections";
 
 const EDITORIAL_SECTION_NAMES: Record<string, string> = {
   summary: "Profile Note",
@@ -52,13 +49,14 @@ export function EditorialStyleTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#dc2626";
   const { isDark, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#dc2626";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -170,7 +168,10 @@ export function EditorialStyleTemplate({
 
       <div className="mx-auto max-w-6xl px-4 sm:px-8 py-10 sm:py-12">
         {/* Print-Magazine Cover Hero */}
-        <header id="top" className={`relative overflow-hidden border-y-2 py-8 sm:py-10 ${strongBorderCls}`}>
+        <header
+          id="top"
+          className={`relative overflow-hidden border-y-2 py-8 sm:py-10 ${strongBorderCls}`}
+        >
           <ThemeDoodleBackdrop
             variant="editorial"
             accentColor={accent}
@@ -219,7 +220,9 @@ export function EditorialStyleTemplate({
               <HeroFadeUp delay={0.24}>
                 <div className="mt-6 flex flex-wrap items-center gap-4 font-sans">
                   <a
-                    href={data.experience.length > 0 ? "#experience" : "#summary"}
+                    href={
+                      data.experience.length > 0 ? "#experience" : "#summary"
+                    }
                     style={{ backgroundColor: accent }}
                     className="group inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:opacity-90"
                   >
@@ -295,7 +298,9 @@ export function EditorialStyleTemplate({
             if (key === "experience") {
               return (
                 <TemplateSectionReveal key={key} id="experience">
-                  <div className={`tpl-editorial-row border-t pt-10 ${borderCls}`}>
+                  <div
+                    className={`tpl-editorial-row border-t pt-10 ${borderCls}`}
+                  >
                     <div
                       className={`font-sans text-xs font-bold uppercase tracking-widest ${mutedCls}`}
                     >
@@ -314,8 +319,13 @@ export function EditorialStyleTemplate({
                             <h3 className={`text-2xl font-bold ${headingCls}`}>
                               {exp.role}
                             </h3>
-                            <span className={`font-sans text-xs uppercase tracking-wider ${mutedCls}`}>
-                              {[exp.startDate, exp.endDate || "Present"]
+                            <span
+                              className={`font-sans text-xs uppercase tracking-wider ${mutedCls}`}
+                            >
+                              {[
+                                exp.startDate,
+                                exp.endDate || (exp.current ? "Present" : ""),
+                              ]
                                 .filter(Boolean)
                                 .join(" — ")}
                             </span>
@@ -336,6 +346,11 @@ export function EditorialStyleTemplate({
                               {exp.description}
                             </p>
                           )}
+                          <HighlightList
+                            items={exp.highlights}
+                            accentColor={accent}
+                            className={`font-sans ${bodyCls}`}
+                          />
                         </InteractiveCard>
                       ))}
                     </div>
@@ -347,7 +362,9 @@ export function EditorialStyleTemplate({
             if (key === "projects") {
               return (
                 <TemplateSectionReveal key={key} id="projects">
-                  <div className={`tpl-editorial-row border-t pt-10 ${borderCls}`}>
+                  <div
+                    className={`tpl-editorial-row border-t pt-10 ${borderCls}`}
+                  >
                     <div
                       className={`font-sans text-xs font-bold uppercase tracking-widest ${mutedCls}`}
                     >
@@ -380,14 +397,25 @@ export function EditorialStyleTemplate({
                               </a>
                             )}
                           </div>
-                          <h3 className={`font-serif text-xl font-bold ${headingCls}`}>
+                          <h3
+                            className={`font-serif text-xl font-bold ${headingCls}`}
+                          >
                             {p.name}
                           </h3>
-                          <p className={`mt-2 text-sm leading-relaxed ${bodyCls}`}>
+                          <p
+                            className={`mt-2 text-sm leading-relaxed ${bodyCls}`}
+                          >
                             {p.description}
                           </p>
+                          <HighlightList
+                            items={p.highlights}
+                            accentColor={accent}
+                            className={`${bodyCls}`}
+                          />
                           {p.technologies.length > 0 && (
-                            <div className={`mt-3 pt-2 border-t text-[11px] font-medium ${borderCls} ${mutedCls}`}>
+                            <div
+                              className={`mt-3 pt-2 border-t text-[11px] font-medium ${borderCls} ${mutedCls}`}
+                            >
                               Mediums: {p.technologies.join(" · ")}
                             </div>
                           )}
@@ -402,56 +430,60 @@ export function EditorialStyleTemplate({
             if (key === "skills") {
               return (
                 <TemplateSectionReveal key={key} id="skills">
-                  <div className={`tpl-editorial-row border-t pt-10 ${borderCls}`}>
+                  <div
+                    className={`tpl-editorial-row border-t pt-10 ${borderCls}`}
+                  >
                     <div
                       className={`font-sans text-xs font-bold uppercase tracking-widest ${mutedCls}`}
                     >
                       {num} / Classified Index
                     </div>
-                    {/* Editorial Specimen Index Table */}
-                    <div className={`divide-y border-y font-sans ${borderCls}`}>
-                      {groupSkillsByCategory(data.skills).map(([cat, list]) => (
-                        <div
-                          key={cat}
-                          className="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2 items-baseline"
-                        >
-                          <span
-                            style={{ color: accent }}
-                            className="text-xs font-bold uppercase tracking-widest"
-                          >
-                            {cat}
-                          </span>
-                          <div className={`sm:col-span-2 text-sm font-medium ${headingCls}`}>
-                            {list.map((s) => s.name).join("  ·  ")}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <BookIndexSkills
+                      groups={groupSkillsByCategory(data.skills)}
+                      accentColor={accent}
+                      isDark={isDark}
+                    />
                   </div>
                 </TemplateSectionReveal>
               );
             }
 
-            if (key === "education" || key === "certifications" || key === "achievements") {
+            if (
+              key === "education" ||
+              key === "certifications" ||
+              key === "achievements"
+            ) {
               return (
                 <TemplateSectionReveal key={key} id={key}>
-                  <div className={`tpl-editorial-row border-t pt-10 ${borderCls}`}>
+                  <div
+                    className={`tpl-editorial-row border-t pt-10 ${borderCls}`}
+                  >
                     <div
                       className={`font-sans text-xs font-bold uppercase tracking-widest capitalize ${mutedCls}`}
                     >
                       {num} / {key}
                     </div>
-                    <div className={`divide-y font-sans text-sm ${borderCls} ${bodyCls}`}>
+                    <div
+                      className={`divide-y font-sans text-sm ${borderCls} ${bodyCls}`}
+                    >
                       {key === "education" &&
                         data.education.map((e) => (
                           <div key={e.id} className="py-3 first:pt-0">
                             <div className="flex flex-wrap justify-between gap-2">
                               <span>
-                                <strong className={headingCls}>{e.institution}</strong> —{" "}
-                                {[e.degree, e.field, e.grade].filter(Boolean).join(", ")}
+                                <strong className={headingCls}>
+                                  {e.institution}
+                                </strong>{" "}
+                                —{" "}
+                                {[e.degree, e.field, e.grade]
+                                  .filter(Boolean)
+                                  .join(", ")}
                               </span>
                               <span className={`text-xs ${mutedCls}`}>
-                                {[e.startDate, e.endDate || (e.current ? "Present" : "")]
+                                {[
+                                  e.startDate,
+                                  e.endDate || (e.current ? "Present" : ""),
+                                ]
                                   .filter(Boolean)
                                   .join(" – ")}
                               </span>
@@ -466,9 +498,14 @@ export function EditorialStyleTemplate({
                         ))}
                       {key === "certifications" &&
                         data.certifications.map((c) => (
-                          <div key={c.id} className="py-2.5 first:pt-0 flex justify-between gap-2">
+                          <div
+                            key={c.id}
+                            className="py-2.5 first:pt-0 flex justify-between gap-2"
+                          >
                             <strong className={headingCls}>{c.name}</strong>
-                            <span className={`text-xs ${mutedCls}`}>{c.issuer}</span>
+                            <span className={`text-xs ${mutedCls}`}>
+                              {c.issuer}
+                            </span>
                           </div>
                         ))}
                       {key === "achievements" &&

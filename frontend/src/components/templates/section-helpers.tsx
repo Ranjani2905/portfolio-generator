@@ -140,7 +140,9 @@ export function ResumePrintButton({
         onTrackEvent?.("RESUME_DOWNLOAD", "pdf_export");
         if (typeof window !== "undefined") window.print();
       }}
-      style={!dark ? { borderColor: accentColor, color: accentColor } : undefined}
+      style={
+        !dark ? { borderColor: accentColor, color: accentColor } : undefined
+      }
       className={`no-print inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition ${
         dark
           ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
@@ -153,7 +155,37 @@ export function ResumePrintButton({
   );
 }
 
-export function hasSectionContent(data: PortfolioData, key: SectionKey): boolean {
+/** Achievement bullets for a job or project. Renders nothing when empty. */
+export function HighlightList({
+  items,
+  accentColor,
+  className = "",
+}: {
+  items: string[];
+  accentColor: string;
+  className?: string;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <ul className={`mt-3 space-y-1.5 text-sm leading-relaxed ${className}`}>
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-2.5">
+          <span
+            aria-hidden="true"
+            style={{ backgroundColor: accentColor }}
+            className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full"
+          />
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function hasSectionContent(
+  data: PortfolioData,
+  key: SectionKey
+): boolean {
   switch (key) {
     case "summary":
       return Boolean(data.summary.trim());

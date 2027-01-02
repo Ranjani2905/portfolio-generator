@@ -23,6 +23,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -37,11 +38,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  SkillGlyph,
-  SwissSkillMatrix,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { SkillGlyph, ThemeDoodleBackdrop } from "./template-visuals";
+import { SwissSkillTable } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -66,13 +64,14 @@ export function MinimalProfessionalTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#1e293b";
   const { isDark: isDarkBg, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#1e293b";
+  const accent = isDarkBg ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -81,24 +80,19 @@ export function MinimalProfessionalTemplate({
     [data.skills]
   );
 
-  const [selectedSkillCategory, setSelectedSkillCategory] =
-    useState<string>("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const visibleSkillGroups =
-    selectedSkillCategory === "All"
-      ? groupedSkills
-      : groupedSkills.filter(([cat]) => cat === selectedSkillCategory);
 
   const leadExcerpt = useMemo(() => {
     if (!data.summary) return "";
-    const firstSentence = data.summary.split(/(?<=[.!?])\s+/)[0] || data.summary;
+    const firstSentence =
+      data.summary.split(/(?<=[.!?])\s+/)[0] || data.summary;
     return firstSentence.length > 180
       ? `${firstSentence.slice(0, 177)}...`
       : firstSentence;
   }, [data.summary]);
 
-  const primaryCtaTarget = data.projects.length > 0 ? "#projects" : "#experience";
+  const primaryCtaTarget =
+    data.projects.length > 0 ? "#projects" : "#experience";
   const primaryCtaLabel =
     data.projects.length > 0 ? "View Selected Work" : "Explore Experience";
 
@@ -275,7 +269,8 @@ export function MinimalProfessionalTemplate({
                     className="h-2 w-2 rounded-full animate-pulse"
                   />
                   <span>
-                    {data.contact.availability || "Portfolio · Verified Profile"}
+                    {data.contact.availability ||
+                      "Portfolio · Verified Profile"}
                   </span>
                 </div>
               </HeroFadeUp>
@@ -379,7 +374,9 @@ export function MinimalProfessionalTemplate({
                     >
                       Profile Brief
                     </div>
-                    <div className={`mt-0.5 truncate text-base font-bold ${headingText}`}>
+                    <div
+                      className={`mt-0.5 truncate text-base font-bold ${headingText}`}
+                    >
                       {data.personal.name || "Your Name"}
                     </div>
                     {data.personal.location && (
@@ -387,7 +384,9 @@ export function MinimalProfessionalTemplate({
                         className={`mt-1 inline-flex items-center gap-1 text-xs ${mutedText}`}
                       >
                         <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{data.personal.location}</span>
+                        <span className="truncate">
+                          {data.personal.location}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -403,7 +402,10 @@ export function MinimalProfessionalTemplate({
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                      <Briefcase className="h-3.5 w-3.5" style={{ color: accent }} />
+                      <Briefcase
+                        className="h-3.5 w-3.5"
+                        style={{ color: accent }}
+                      />
                       Roles
                     </div>
                     <div className={`mt-1 text-lg font-bold ${headingText}`}>
@@ -418,7 +420,10 @@ export function MinimalProfessionalTemplate({
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                      <FolderGit2 className="h-3.5 w-3.5" style={{ color: accent }} />
+                      <FolderGit2
+                        className="h-3.5 w-3.5"
+                        style={{ color: accent }}
+                      />
                       Projects
                     </div>
                     <div className={`mt-1 text-lg font-bold ${headingText}`}>
@@ -433,7 +438,10 @@ export function MinimalProfessionalTemplate({
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                      <Layers className="h-3.5 w-3.5" style={{ color: accent }} />
+                      <Layers
+                        className="h-3.5 w-3.5"
+                        style={{ color: accent }}
+                      />
                       Skills
                     </div>
                     <div className={`mt-1 text-lg font-bold ${headingText}`}>
@@ -448,7 +456,10 @@ export function MinimalProfessionalTemplate({
                     }`}
                   >
                     <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400">
-                      <ShieldCheck className="h-3.5 w-3.5" style={{ color: accent }} />
+                      <ShieldCheck
+                        className="h-3.5 w-3.5"
+                        style={{ color: accent }}
+                      />
                       Credentials
                     </div>
                     <div className={`mt-1 text-lg font-bold ${headingText}`}>
@@ -541,7 +552,9 @@ export function MinimalProfessionalTemplate({
                           className={`group tpl-card-gleam rounded-2xl border p-5 transition-all duration-300 shadow-xs hover:shadow-md ${cardSurface}`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <h3 className={`text-sm sm:text-base font-bold ${headingText}`}>
+                            <h3
+                              className={`text-sm sm:text-base font-bold ${headingText}`}
+                            >
                               {exp.role}
                             </h3>
                             {period && (
@@ -569,12 +582,16 @@ export function MinimalProfessionalTemplate({
                             </span>
                             <div className="min-w-0">
                               {exp.company && (
-                                <div className={`truncate text-xs font-bold ${headingText}`}>
+                                <div
+                                  className={`truncate text-xs font-bold ${headingText}`}
+                                >
                                   {exp.company}
                                 </div>
                               )}
                               {exp.location && (
-                                <div className={`truncate text-[11px] ${mutedText}`}>
+                                <div
+                                  className={`truncate text-[11px] ${mutedText}`}
+                                >
                                   {exp.location}
                                 </div>
                               )}
@@ -582,14 +599,16 @@ export function MinimalProfessionalTemplate({
                           </div>
 
                           {exp.description && (
-                            <p className={`mt-3 text-xs sm:text-sm leading-relaxed ${bodyText}`}>
+                            <p
+                              className={`mt-3 text-xs sm:text-sm leading-relaxed ${bodyText}`}
+                            >
                               {exp.description}
                             </p>
                           )}
 
                           {exp.highlights.length > 0 && (
                             <ul className="mt-2.5 space-y-1">
-                              {exp.highlights.slice(0, 2).map((h, hi) => (
+                              {exp.highlights.map((h, hi) => (
                                 <li
                                   key={hi}
                                   className={`flex items-start gap-1.5 text-xs ${mutedText}`}
@@ -633,73 +652,11 @@ export function MinimalProfessionalTemplate({
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    {/* Interactive Category Filter */}
-                    {groupedSkills.length > 1 && (
-                      <div className="no-print flex flex-wrap gap-1.5">
-                        {["All", ...groupedSkills.map(([cat]) => cat)].map(
-                          (cat) => {
-                            const active = selectedSkillCategory === cat;
-                            return (
-                              <button
-                                key={cat}
-                                type="button"
-                                onClick={() => setSelectedSkillCategory(cat)}
-                                style={
-                                  active ? { backgroundColor: accent } : undefined
-                                }
-                                className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
-                                  active
-                                    ? "text-white shadow-sm"
-                                    : isDarkBg
-                                      ? "bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700"
-                                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                                }`}
-                              >
-                                {cat}
-                              </button>
-                            );
-                          }
-                        )}
-                      </div>
-                    )}
-
-                    {/* Ref Image 5: Clean Swiss 4-column % skill cards + 01..04 Disciplines Strip */}
-                    <SwissSkillMatrix
-                      skills={visibleSkillGroups.flatMap(([, list]) => list)}
-                      accentColor={accent}
-                      isDark={isDarkBg}
-                    />
-
-                    {groupedSkills.length > 1 && (
-                      <div className="pt-4">
-                        <div className={`text-[11px] font-bold uppercase tracking-widest mb-3 ${mutedText}`}>
-                          Disciplines &amp; Focus Areas
-                        </div>
-                        <div className="tpl-grid-4">
-                          {groupedSkills.slice(0, 4).map(([cat, list], idx) => (
-                            <div
-                              key={cat}
-                              className={`rounded-2xl border p-4 transition-all hover:-translate-y-0.5 ${cardSurface}`}
-                            >
-                              <span
-                                style={{ color: accent }}
-                                className="font-mono text-sm font-black"
-                              >
-                                {String(idx + 1).padStart(2, "0")}
-                              </span>
-                              <div className={`mt-1.5 text-sm font-bold ${headingText}`}>
-                                {cat}
-                              </div>
-                              <div className={`mt-1 text-[11px] line-clamp-2 ${mutedText}`}>
-                                {list.map((s) => s.name).join(" · ")}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                  <SwissSkillTable
+                    groups={groupedSkills}
+                    accentColor={accent}
+                    isDark={isDarkBg}
+                  />
                 </div>
               </TemplateSectionReveal>
             );
@@ -745,81 +702,85 @@ export function MinimalProfessionalTemplate({
                               <span className="h-2 w-2 rounded-full bg-slate-300" />
                               <span className="h-2 w-2 rounded-full bg-slate-300" />
                             </div>
-                            <span className={`font-mono text-[10px] ${mutedText}`}>
+                            <span
+                              className={`font-mono text-[10px] ${mutedText}`}
+                            >
                               project-{String(i + 1).padStart(2, "0")}
                             </span>
                           </div>
                           <div className="p-5">
-                          {proj.imageUrl && (
-                            <div className="mb-4 overflow-hidden rounded-xl border border-slate-200/70">
-                              <img
-                                src={proj.imageUrl}
-                                alt={proj.name}
-                                className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                              />
+                            {proj.imageUrl && (
+                              <div className="mb-4 overflow-hidden rounded-xl border border-slate-200/70">
+                                <img
+                                  src={proj.imageUrl}
+                                  alt={proj.name}
+                                  className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                />
+                              </div>
+                            )}
+                            <div className="flex items-start justify-between gap-2">
+                              <h3
+                                className={`text-base font-bold ${headingText}`}
+                              >
+                                {proj.name}
+                              </h3>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {proj.liveUrl && (
+                                  <a
+                                    href={proj.liveUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() =>
+                                      onTrackEvent?.("PROJECT_CLICK", proj.name)
+                                    }
+                                    style={{ color: accent }}
+                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold transition hover:bg-slate-50"
+                                  >
+                                    Live
+                                    <ArrowUpRight className="h-3 w-3" />
+                                  </a>
+                                )}
+                                {proj.repoUrl && (
+                                  <a
+                                    href={proj.repoUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() =>
+                                      onTrackEvent?.("PROJECT_CLICK", proj.name)
+                                    }
+                                    className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
+                                      isDarkBg
+                                        ? "border-slate-700 text-slate-300 hover:bg-slate-800"
+                                        : "border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                                    }`}
+                                  >
+                                    <Code2 className="h-3 w-3" />
+                                    Code
+                                  </a>
+                                )}
+                              </div>
                             </div>
-                          )}
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className={`text-base font-bold ${headingText}`}>
-                              {proj.name}
-                            </h3>
-                            <div className="flex items-center gap-2 shrink-0">
-                              {proj.liveUrl && (
-                                <a
-                                  href={proj.liveUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={() =>
-                                    onTrackEvent?.("PROJECT_CLICK", proj.name)
-                                  }
-                                  style={{ color: accent }}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold transition hover:bg-slate-50"
-                                >
-                                  Live
-                                  <ArrowUpRight className="h-3 w-3" />
-                                </a>
-                              )}
-                              {proj.repoUrl && (
-                                <a
-                                  href={proj.repoUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={() =>
-                                    onTrackEvent?.("PROJECT_CLICK", proj.name)
-                                  }
-                                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold transition ${
-                                    isDarkBg
-                                      ? "border-slate-700 text-slate-300 hover:bg-slate-800"
-                                      : "border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-950"
-                                  }`}
-                                >
-                                  <Code2 className="h-3 w-3" />
-                                  Code
-                                </a>
-                              )}
-                            </div>
-                          </div>
 
-                          {proj.description && (
-                            <p
-                              className={`mt-2.5 text-sm leading-relaxed ${bodyText}`}
-                            >
-                              {proj.description}
-                            </p>
-                          )}
+                            {proj.description && (
+                              <p
+                                className={`mt-2.5 text-sm leading-relaxed ${bodyText}`}
+                              >
+                                {proj.description}
+                              </p>
+                            )}
 
-                          {proj.highlights.length > 0 && (
-                            <ul className="mt-2.5 space-y-1">
-                              {proj.highlights.slice(0, 3).map((hl, hi) => (
-                                <li
-                                  key={hi}
-                                  className={`text-xs leading-relaxed ${mutedText}`}
-                                >
-                                  • {hl}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                            {proj.highlights.length > 0 && (
+                              <ul className="mt-2.5 space-y-1">
+                                {proj.highlights.slice(0, 3).map((hl, hi) => (
+                                  <li
+                                    key={hi}
+                                    className={`text-xs leading-relaxed ${mutedText}`}
+                                  >
+                                    • {hl}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
                           </div>
                         </div>
 
@@ -838,7 +799,11 @@ export function MinimalProfessionalTemplate({
                                     : "border-slate-200 bg-slate-50 text-slate-700"
                                 }`}
                               >
-                                <SkillGlyph name={tech} className="h-2.5 w-2.5" style={{ color: accent }} />
+                                <SkillGlyph
+                                  name={tech}
+                                  className="h-2.5 w-2.5"
+                                  style={{ color: accent }}
+                                />
                                 {tech}
                               </span>
                             ))}
@@ -878,21 +843,25 @@ export function MinimalProfessionalTemplate({
                     className={`divide-y rounded-2xl border ${dividerBorder} ${cardSurface}`}
                   >
                     {data.education.map((edu) => (
-                      <div
-                        key={edu.id}
-                        className="p-5"
-                      >
+                      <div key={edu.id} className="p-5">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-3.5">
                             <span
-                              style={{ backgroundColor: `${accent}16`, color: accent }}
+                              style={{
+                                backgroundColor: `${accent}16`,
+                                color: accent,
+                              }}
                               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
                             >
                               <GraduationCap className="h-5 w-5" />
                             </span>
                             <div>
-                              <div className={`text-sm sm:text-base font-bold ${headingText}`}>
-                                {[edu.degree, edu.field].filter(Boolean).join(" · ")}
+                              <div
+                                className={`text-sm sm:text-base font-bold ${headingText}`}
+                              >
+                                {[edu.degree, edu.field]
+                                  .filter(Boolean)
+                                  .join(" · ")}
                               </div>
                               <div className={`text-xs sm:text-sm ${bodyText}`}>
                                 {edu.institution}
@@ -903,7 +872,10 @@ export function MinimalProfessionalTemplate({
                           <div className="flex items-center gap-2.5 font-mono text-xs">
                             {edu.grade && (
                               <span
-                                style={{ color: accent, borderColor: `${accent}44` }}
+                                style={{
+                                  color: accent,
+                                  borderColor: `${accent}44`,
+                                }}
                                 className="rounded-lg border px-2.5 py-1 font-bold"
                               >
                                 {edu.grade}
@@ -988,7 +960,8 @@ export function MinimalProfessionalTemplate({
                             style={{ color: accent }}
                             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold hover:underline"
                           >
-                            Verify Credential <ExternalLink className="h-3 w-3" />
+                            Verify Credential{" "}
+                            <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
                       </InteractiveCard>
@@ -1033,17 +1006,23 @@ export function MinimalProfessionalTemplate({
                         />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-baseline justify-between gap-2">
-                            <span className={`text-sm font-bold ${headingText}`}>
+                            <span
+                              className={`text-sm font-bold ${headingText}`}
+                            >
                               {ach.title}
                             </span>
                             {ach.date && (
-                              <span className={`text-xs font-mono ${mutedText}`}>
+                              <span
+                                className={`text-xs font-mono ${mutedText}`}
+                              >
                                 {ach.date}
                               </span>
                             )}
                           </div>
                           {ach.description && (
-                            <p className={`mt-1 text-xs leading-relaxed ${bodyText}`}>
+                            <p
+                              className={`mt-1 text-xs leading-relaxed ${bodyText}`}
+                            >
                               {ach.description}
                             </p>
                           )}
@@ -1088,7 +1067,8 @@ export function MinimalProfessionalTemplate({
                       <h2
                         className={`mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight ${headingText}`}
                       >
-                        {data.contact.headline || "Let's build something meaningful"}
+                        {data.contact.headline ||
+                          "Let's build something meaningful"}
                       </h2>
                       {data.contact.availability && (
                         <p className={`mt-2 text-sm ${bodyText}`}>
@@ -1100,7 +1080,9 @@ export function MinimalProfessionalTemplate({
                       {data.personal.email && (
                         <a
                           href={`mailto:${data.personal.email}`}
-                          onClick={() => onTrackEvent?.("CONTACT_CLICK", "email_cta")}
+                          onClick={() =>
+                            onTrackEvent?.("CONTACT_CLICK", "email_cta")
+                          }
                           style={{ backgroundColor: accent }}
                           className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90"
                         >

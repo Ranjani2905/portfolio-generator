@@ -19,6 +19,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -26,6 +27,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -33,11 +35,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  EducationShowcaseGrid,
-  SkillGlyph,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { EducationShowcaseGrid, ThemeDoodleBackdrop } from "./template-visuals";
+import { FolderSkills } from "./skill-sections";
 import { OptionalPortfolioSections } from "./OptionalPortfolioSections";
 
 const STUDENT_NAV_LABELS: Record<string, string> = {
@@ -59,13 +58,14 @@ export function StudentFresherTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#0d9488";
   const { isDark, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#0d9488";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -74,15 +74,7 @@ export function StudentFresherTemplate({
     [data.skills]
   );
 
-  const [selectedSkillCat, setSelectedSkillCat] = useState("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const visibleSkills =
-    selectedSkillCat === "All"
-      ? data.skills
-      : data.skills.filter(
-          (s) => (s.category || "Technical") === selectedSkillCat
-        );
 
   const leadExcerpt = useMemo(() => {
     if (!data.summary) return "";
@@ -215,11 +207,7 @@ export function StudentFresherTemplate({
         }}
         className="relative overflow-hidden text-white px-4 sm:px-8 py-12 sm:py-16"
       >
-        <ThemeDoodleBackdrop
-          variant="student"
-          accentColor="#ffffff"
-          isDark
-        />
+        <ThemeDoodleBackdrop variant="student" accentColor="#ffffff" isDark />
 
         <div className="relative mx-auto max-w-5xl">
           <div className="tpl-hero-grid">
@@ -266,7 +254,9 @@ export function StudentFresherTemplate({
                   </a>
                   <a
                     href="#contact"
-                    onClick={() => onTrackEvent?.("CONTACT_CLICK", "student_hero")}
+                    onClick={() =>
+                      onTrackEvent?.("CONTACT_CLICK", "student_hero")
+                    }
                     className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 backdrop-blur px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-white/20"
                   >
                     Connect With Me
@@ -308,7 +298,9 @@ export function StudentFresherTemplate({
                     {data.personal.location && (
                       <div className="mt-1 inline-flex items-center gap-1 text-xs text-white/80">
                         <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{data.personal.location}</span>
+                        <span className="truncate">
+                          {data.personal.location}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -317,18 +309,26 @@ export function StudentFresherTemplate({
                 <div className="mt-5 grid grid-cols-2 gap-2.5">
                   <div className="rounded-xl bg-white/15 p-3">
                     <div className="text-[11px] text-white/75">Projects</div>
-                    <div className="text-lg font-bold">{data.projects.length}</div>
+                    <div className="text-lg font-bold">
+                      {data.projects.length}
+                    </div>
                   </div>
                   <div className="rounded-xl bg-white/15 p-3">
                     <div className="text-[11px] text-white/75">Skills</div>
-                    <div className="text-lg font-bold">{data.skills.length}</div>
+                    <div className="text-lg font-bold">
+                      {data.skills.length}
+                    </div>
                   </div>
                   <div className="rounded-xl bg-white/15 p-3">
                     <div className="text-[11px] text-white/75">Education</div>
-                    <div className="text-lg font-bold">{data.education.length}</div>
+                    <div className="text-lg font-bold">
+                      {data.education.length}
+                    </div>
                   </div>
                   <div className="rounded-xl bg-white/15 p-3">
-                    <div className="text-[11px] text-white/75">Certificates</div>
+                    <div className="text-[11px] text-white/75">
+                      Certificates
+                    </div>
                     <div className="text-lg font-bold">
                       {data.certifications.length}
                     </div>
@@ -371,7 +371,9 @@ export function StudentFresherTemplate({
                   >
                     Academic Foundation
                   </div>
-                  <h2 className={`mt-1 text-2xl sm:text-3xl font-bold ${headingCls}`}>
+                  <h2
+                    className={`mt-1 text-2xl sm:text-3xl font-bold ${headingCls}`}
+                  >
                     Education
                   </h2>
                 </div>
@@ -431,10 +433,17 @@ export function StudentFresherTemplate({
                           )}
                         </div>
                         {proj.description && (
-                          <p className={`mt-2.5 text-sm leading-relaxed ${bodyCls}`}>
+                          <p
+                            className={`mt-2.5 text-sm leading-relaxed ${bodyCls}`}
+                          >
                             {proj.description}
                           </p>
                         )}
+                        <HighlightList
+                          items={proj.highlights}
+                          accentColor={accent}
+                          className={`${bodyCls}`}
+                        />
                       </div>
                       {proj.technologies.length > 0 && (
                         <div className="mt-4 flex flex-wrap gap-1.5">
@@ -460,73 +469,16 @@ export function StudentFresherTemplate({
           }
 
           if (key === "skills") {
-            const visibleSkillGroups =
-              selectedSkillCat === "All"
-                ? groupedSkills
-                : groupedSkills.filter(([cat]) => cat === selectedSkillCat);
-
             return (
               <TemplateSectionReveal key={key} id="skills">
-                {/* Interactive Campus Folder Tabs + Icon Chip Matrix */}
-                <div className={`rounded-2xl border p-6 ${cardCls}`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                    <h2 className={`text-xl font-bold ${headingCls}`}>
-                      Technical &amp; Soft Skills
-                    </h2>
-                    {groupedSkills.length > 1 && (
-                      <div className="no-print flex flex-wrap gap-1.5">
-                        {["All", ...groupedSkills.map(([cat]) => cat)].map(
-                          (cat) => {
-                            const active = selectedSkillCat === cat;
-                            return (
-                              <button
-                                key={cat}
-                                type="button"
-                                onClick={() => setSelectedSkillCat(cat)}
-                                style={
-                                  active ? { backgroundColor: accent } : undefined
-                                }
-                                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                                  active
-                                    ? "text-white shadow-sm"
-                                    : isDark
-                                      ? "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                                }`}
-                              >
-                                {cat}
-                              </button>
-                            );
-                          }
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap gap-2.5">
-                    {visibleSkillGroups
-                      .flatMap(([, list]) => list)
-                      .map((sk) => (
-                        <motion.span
-                          key={sk.id}
-                          whileHover={{ scale: 1.05, y: -2 }}
-                          style={{ borderColor: `${accent}44` }}
-                          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-2xs transition-colors ${
-                            isDark
-                              ? "bg-slate-950 text-slate-100 hover:border-teal-500/60"
-                              : "bg-slate-50/80 text-slate-800 hover:bg-white"
-                          }`}
-                        >
-                          <SkillGlyph
-                            name={sk.name}
-                            className="h-3.5 w-3.5"
-                            style={{ color: accent }}
-                          />
-                          {sk.name}
-                        </motion.span>
-                      ))}
-                  </div>
-                </div>
+                <h2 className={`text-xl font-bold mb-4 ${headingCls}`}>
+                  Technical &amp; Soft Skills
+                </h2>
+                <FolderSkills
+                  groups={groupedSkills}
+                  accentColor={accent}
+                  isDark={isDark}
+                />
               </TemplateSectionReveal>
             );
           }
@@ -545,12 +497,20 @@ export function StudentFresherTemplate({
                       className={`tpl-card-gleam rounded-2xl border p-5 ${cardCls}`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className={`font-bold ${headingCls}`}>{exp.role}</div>
+                        <div className={`font-bold ${headingCls}`}>
+                          {exp.role}
+                        </div>
                         <span
-                          style={{ backgroundColor: `${accent}16`, color: accent }}
+                          style={{
+                            backgroundColor: `${accent}16`,
+                            color: accent,
+                          }}
                           className="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
                         >
-                          {[exp.startDate, exp.endDate || (exp.current ? "Present" : "")]
+                          {[
+                            exp.startDate,
+                            exp.endDate || (exp.current ? "Present" : ""),
+                          ]
                             .filter(Boolean)
                             .join(" – ")}
                         </span>
@@ -561,10 +521,17 @@ export function StudentFresherTemplate({
                         </div>
                       )}
                       {exp.description && (
-                        <p className={`mt-2.5 text-sm leading-relaxed ${bodyCls}`}>
+                        <p
+                          className={`mt-2.5 text-sm leading-relaxed ${bodyCls}`}
+                        >
                           {exp.description}
                         </p>
                       )}
+                      <HighlightList
+                        items={exp.highlights}
+                        accentColor={accent}
+                        className={`${bodyCls}`}
+                      />
                     </InteractiveCard>
                   ))}
                 </div>
@@ -583,7 +550,9 @@ export function StudentFresherTemplate({
                 : data.achievements.map((a) => ({
                     id: a.id,
                     title: a.title,
-                    sub: a.description || [a.issuer, a.date].filter(Boolean).join(" · "),
+                    sub:
+                      a.description ||
+                      [a.issuer, a.date].filter(Boolean).join(" · "),
                   }));
 
             return (
@@ -600,11 +569,19 @@ export function StudentFresherTemplate({
                       <div
                         key={item.id}
                         className={`rounded-xl border p-3.5 ${
-                          isDark ? "border-slate-800 bg-slate-950/60" : "border-slate-100 bg-slate-50"
+                          isDark
+                            ? "border-slate-800 bg-slate-950/60"
+                            : "border-slate-100 bg-slate-50"
                         }`}
                       >
-                        <div className={`text-sm font-bold ${headingCls}`}>{item.title}</div>
-                        {item.sub && <div className={`mt-0.5 text-xs ${mutedCls}`}>{item.sub}</div>}
+                        <div className={`text-sm font-bold ${headingCls}`}>
+                          {item.title}
+                        </div>
+                        {item.sub && (
+                          <div className={`mt-0.5 text-xs ${mutedCls}`}>
+                            {item.sub}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -626,7 +603,9 @@ export function StudentFresherTemplate({
                 mutedClassName={mutedCls}
               />
               <TemplateSectionReveal id="contact">
-                <div className={`rounded-2xl p-7 text-center border ${cardCls}`}>
+                <div
+                  className={`rounded-2xl p-7 text-center border ${cardCls}`}
+                >
                   <h2 className={`text-lg font-bold ${headingCls}`}>
                     {data.contact.headline ||
                       "Open to internships and entry-level roles"}

@@ -20,6 +20,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -27,6 +28,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -34,11 +36,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  AccordionCraftList,
-  MarqueeTicker,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { MarqueeTicker, ThemeDoodleBackdrop } from "./template-visuals";
+import { TypeWallSkills } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -63,13 +62,14 @@ export function CreativeDesignerTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#e11d48";
   const { isDark, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#e11d48";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -305,7 +305,9 @@ export function CreativeDesignerTemplate({
                 <div className="mt-6 flex flex-wrap items-center gap-3 font-sans">
                   {(data.projects.length > 0 || data.experience.length > 0) && (
                     <a
-                      href={data.projects.length > 0 ? "#projects" : "#experience"}
+                      href={
+                        data.projects.length > 0 ? "#projects" : "#experience"
+                      }
                       style={{ backgroundColor: accent }}
                       className="group inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg"
                     >
@@ -391,12 +393,14 @@ export function CreativeDesignerTemplate({
                         className={`mt-1 inline-flex items-center gap-1 text-xs ${mutedCls}`}
                       >
                         <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{data.personal.location}</span>
+                        <span className="truncate">
+                          {data.personal.location}
+                        </span>
                       </div>
                     )}
                     {data.contact.availability && (
                       <div
-                        className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
+                        className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11px] font-medium leading-snug ${
                           isDark
                             ? "bg-stone-800 text-stone-200"
                             : "bg-stone-100 text-stone-700"
@@ -404,11 +408,9 @@ export function CreativeDesignerTemplate({
                       >
                         <span
                           style={{ backgroundColor: accent }}
-                          className="h-1.5 w-1.5 rounded-full animate-pulse"
+                          className="h-1.5 w-1.5 shrink-0 rounded-full animate-pulse"
                         />
-                        <span className="truncate">
-                          {data.contact.availability}
-                        </span>
+                        <span>{data.contact.availability}</span>
                       </div>
                     )}
                   </div>
@@ -426,7 +428,9 @@ export function CreativeDesignerTemplate({
                     <div className={`text-lg font-bold ${headingCls}`}>
                       {data.projects.length}
                     </div>
-                    <div className={`text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider ${mutedCls}`}
+                    >
                       Works
                     </div>
                   </div>
@@ -440,7 +444,9 @@ export function CreativeDesignerTemplate({
                     <div className={`text-lg font-bold ${headingCls}`}>
                       {data.experience.length}
                     </div>
-                    <div className={`text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider ${mutedCls}`}
+                    >
                       Roles
                     </div>
                   </div>
@@ -454,7 +460,9 @@ export function CreativeDesignerTemplate({
                     <div className={`text-lg font-bold ${headingCls}`}>
                       {data.skills.length}
                     </div>
-                    <div className={`text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider ${mutedCls}`}
+                    >
                       Craft
                     </div>
                   </div>
@@ -642,6 +650,11 @@ export function CreativeDesignerTemplate({
                               {proj.description}
                             </p>
                           )}
+                          <HighlightList
+                            items={proj.highlights}
+                            accentColor={accent}
+                            className={`font-sans ${bodyCls}`}
+                          />
                         </div>
                       </div>
 
@@ -705,8 +718,12 @@ export function CreativeDesignerTemplate({
                             <h3 className={`text-lg font-bold ${headingCls}`}>
                               {exp.role}
                             </h3>
-                            <div className={`text-xs font-semibold mt-0.5 ${mutedCls}`}>
-                              {[exp.company, exp.location].filter(Boolean).join(" · ")}
+                            <div
+                              className={`text-xs font-semibold mt-0.5 ${mutedCls}`}
+                            >
+                              {[exp.company, exp.location]
+                                .filter(Boolean)
+                                .join(" · ")}
                             </div>
                           </div>
                         </div>
@@ -726,24 +743,17 @@ export function CreativeDesignerTemplate({
                         </span>
                       </div>
                       {exp.description && (
-                        <p className={`mt-3 text-sm leading-relaxed sm:pl-11 ${bodyCls}`}>
+                        <p
+                          className={`mt-3 text-sm leading-relaxed sm:pl-11 ${bodyCls}`}
+                        >
                           {exp.description}
                         </p>
                       )}
-                      {exp.highlights.length > 0 && (
-                        <div className="mt-3 sm:pl-11 flex flex-wrap gap-1.5">
-                          {exp.highlights.slice(0, 3).map((hl, hi) => (
-                            <span
-                              key={hi}
-                              className={`rounded-full px-3 py-0.5 text-xs ${
-                                isDark ? "bg-stone-800 text-stone-300" : "bg-stone-100 text-stone-700"
-                              }`}
-                            >
-                              {hl}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                      <HighlightList
+                        items={exp.highlights}
+                        accentColor={accent}
+                        className={`font-sans sm:pl-11 ${bodyCls}`}
+                      />
                     </InteractiveCard>
                   ))}
                 </div>
@@ -768,8 +778,8 @@ export function CreativeDesignerTemplate({
                   </h2>
                 </div>
 
-                <AccordionCraftList
-                  groupedSkills={groupedSkills}
+                <TypeWallSkills
+                  groups={groupedSkills}
                   accentColor={accent}
                   isDark={isDark}
                 />
@@ -801,7 +811,10 @@ export function CreativeDesignerTemplate({
                       className={`tpl-card-gleam rounded-2xl border p-5 ${cardCls}`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <GraduationCap style={{ color: accent }} className="h-5 w-5" />
+                        <GraduationCap
+                          style={{ color: accent }}
+                          className="h-5 w-5"
+                        />
                         {edu.grade && (
                           <span
                             style={{ backgroundColor: accent }}
@@ -815,7 +828,13 @@ export function CreativeDesignerTemplate({
                         {[edu.degree, edu.field].filter(Boolean).join(" · ")}
                       </div>
                       <div className={`mt-1 text-xs ${mutedCls}`}>
-                        {edu.institution} · {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")].filter(Boolean).join(" – ")}
+                        {edu.institution} ·{" "}
+                        {[
+                          edu.startDate,
+                          edu.endDate || (edu.current ? "Present" : ""),
+                        ]
+                          .filter(Boolean)
+                          .join(" – ")}
                       </div>
                       <EducationSubjectsList
                         subjects={edu.subjects}
@@ -832,35 +851,52 @@ export function CreativeDesignerTemplate({
           if (key === "certifications" || key === "achievements") {
             return (
               <TemplateSectionReveal key={key} id={key}>
-                <InteractiveCard className={`rounded-2xl p-6 border tpl-card-gleam ${cardCls}`}>
+                <InteractiveCard
+                  className={`rounded-2xl p-6 border tpl-card-gleam ${cardCls}`}
+                >
                   <div className="flex items-center gap-2 mb-4">
                     {key === "certifications" ? (
                       <Award style={{ color: accent }} className="h-5 w-5" />
                     ) : (
                       <Sparkles style={{ color: accent }} className="h-5 w-5" />
                     )}
-                    <h2 className={`text-lg font-bold capitalize ${headingCls}`}>
-                      {key === "certifications" ? "Workshops & Credentials" : "Honors & Achievements"}
+                    <h2
+                      className={`text-lg font-bold capitalize ${headingCls}`}
+                    >
+                      {key === "certifications"
+                        ? "Workshops & Credentials"
+                        : "Honors & Achievements"}
                     </h2>
                   </div>
                   <div className="tpl-grid-2 font-sans">
-                    {(key === "certifications" ? data.certifications : data.achievements).map(
-                      (item) => {
-                        const title = "name" in item ? item.name : item.title;
-                        const meta = [item.issuer, item.date].filter(Boolean).join(" · ");
-                        return (
-                          <div
-                            key={item.id}
-                            className={`rounded-xl border p-4 ${
-                              isDark ? "border-stone-800 bg-stone-950/60" : "border-stone-200 bg-[#faf8f5]"
-                            }`}
-                          >
-                            <div className={`text-sm font-bold ${headingCls}`}>{title}</div>
-                            {meta && <div className={`mt-0.5 text-xs ${mutedCls}`}>{meta}</div>}
+                    {(key === "certifications"
+                      ? data.certifications
+                      : data.achievements
+                    ).map((item) => {
+                      const title = "name" in item ? item.name : item.title;
+                      const meta = [item.issuer, item.date]
+                        .filter(Boolean)
+                        .join(" · ");
+                      return (
+                        <div
+                          key={item.id}
+                          className={`rounded-xl border p-4 ${
+                            isDark
+                              ? "border-stone-800 bg-stone-950/60"
+                              : "border-stone-200 bg-[#faf8f5]"
+                          }`}
+                        >
+                          <div className={`text-sm font-bold ${headingCls}`}>
+                            {title}
                           </div>
-                        );
-                      }
-                    )}
+                          {meta && (
+                            <div className={`mt-0.5 text-xs ${mutedCls}`}>
+                              {meta}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </InteractiveCard>
               </TemplateSectionReveal>
@@ -898,7 +934,11 @@ export function CreativeDesignerTemplate({
                     )}
                   </div>
                   <div className="relative font-sans">
-                    <ContactBadges data={data} onTrackEvent={onTrackEvent} dark />
+                    <ContactBadges
+                      data={data}
+                      onTrackEvent={onTrackEvent}
+                      dark
+                    />
                   </div>
                 </div>
               </TemplateSectionReveal>

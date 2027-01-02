@@ -20,6 +20,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -27,6 +28,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -34,10 +36,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  SkillGlyph,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { ThemeDoodleBackdrop } from "./template-visuals";
+import { LedgerSkills } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -62,13 +62,14 @@ export function ExecutiveTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#92400e";
   const { isDark, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#92400e";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -271,7 +272,9 @@ export function ExecutiveTemplate({
               <HeroFadeUp delay={0.24}>
                 <div className="mt-6 flex flex-wrap items-center gap-3 font-sans">
                   <a
-                    href={data.experience.length > 0 ? "#experience" : "#summary"}
+                    href={
+                      data.experience.length > 0 ? "#experience" : "#summary"
+                    }
                     style={{ backgroundColor: accent }}
                     className="group inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5"
                   >
@@ -295,7 +298,9 @@ export function ExecutiveTemplate({
 
             {/* Right: Sculpted Organic Portrait & Mandate Dossier Card (Ref Image 4) */}
             <HeroFadeUp delay={0.16}>
-              <div className={`tpl-card-gleam rounded-2xl border p-6 shadow-sm ${cardCls}`}>
+              <div
+                className={`tpl-card-gleam rounded-2xl border p-6 shadow-sm ${cardCls}`}
+              >
                 <div className="flex items-center gap-4">
                   {data.personal.profileImage ? (
                     <img
@@ -332,7 +337,9 @@ export function ExecutiveTemplate({
                         className={`mt-1 inline-flex items-center gap-1 text-xs ${mutedCls}`}
                       >
                         <MapPin className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{data.personal.location}</span>
+                        <span className="truncate">
+                          {data.personal.location}
+                        </span>
                       </div>
                     )}
                   </div>
@@ -345,7 +352,9 @@ export function ExecutiveTemplate({
                     <div className={`text-lg font-bold ${headingCls}`}>
                       {data.experience.length}
                     </div>
-                    <div className={`text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider ${mutedCls}`}
+                    >
                       Mandates
                     </div>
                   </div>
@@ -353,7 +362,9 @@ export function ExecutiveTemplate({
                     <div className={`text-lg font-bold ${headingCls}`}>
                       {data.achievements.length + data.certifications.length}
                     </div>
-                    <div className={`text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider ${mutedCls}`}
+                    >
                       Honors
                     </div>
                   </div>
@@ -361,7 +372,9 @@ export function ExecutiveTemplate({
                     <div className={`text-lg font-bold ${headingCls}`}>
                       {data.skills.length}
                     </div>
-                    <div className={`text-[10px] uppercase tracking-wider ${mutedCls}`}>
+                    <div
+                      className={`text-[10px] uppercase tracking-wider ${mutedCls}`}
+                    >
                       Domains
                     </div>
                   </div>
@@ -381,32 +394,44 @@ export function ExecutiveTemplate({
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-8 py-5 tpl-stats-grid text-center divide-y sm:divide-y-0 sm:divide-x divide-stone-800">
             <div className="py-1">
-              <div style={{ color: accent }} className="text-2xl font-bold">
-                {data.experience.length}+
+              <div
+                style={{ color: `color-mix(in srgb, ${accent} 40%, #fde68a)` }}
+                className="text-2xl font-bold"
+              >
+                {data.experience.length}
               </div>
               <div className="text-[11px] uppercase tracking-widest text-stone-400">
                 Leadership Roles
               </div>
             </div>
             <div className="py-1">
-              <div style={{ color: accent }} className="text-2xl font-bold">
-                {data.projects.length}+
+              <div
+                style={{ color: `color-mix(in srgb, ${accent} 40%, #fde68a)` }}
+                className="text-2xl font-bold"
+              >
+                {data.projects.length}
               </div>
               <div className="text-[11px] uppercase tracking-widest text-stone-400">
                 Initiatives
               </div>
             </div>
             <div className="py-1">
-              <div style={{ color: accent }} className="text-2xl font-bold">
-                {data.skills.length}+
+              <div
+                style={{ color: `color-mix(in srgb, ${accent} 40%, #fde68a)` }}
+                className="text-2xl font-bold"
+              >
+                {data.skills.length}
               </div>
               <div className="text-[11px] uppercase tracking-widest text-stone-400">
                 Core Domains
               </div>
             </div>
             <div className="py-1">
-              <div style={{ color: accent }} className="text-2xl font-bold">
-                {data.certifications.length + data.achievements.length}+
+              <div
+                style={{ color: `color-mix(in srgb, ${accent} 40%, #fde68a)` }}
+                className="text-2xl font-bold"
+              >
+                {data.certifications.length + data.achievements.length}
               </div>
               <div className="text-[11px] uppercase tracking-widest text-stone-400">
                 Credentials
@@ -422,7 +447,7 @@ export function ExecutiveTemplate({
           {/* Left Rail */}
           <aside className="space-y-6 font-sans">
             <InteractiveCard className={`rounded-xl p-5 border ${cardCls}`}>
-              <h2 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-3">
                 Contact &amp; Channels
               </h2>
               <ContactBadges
@@ -435,124 +460,98 @@ export function ExecutiveTemplate({
             {sidebarSections.map((key, idx) => {
               if (key === "skills") {
                 return (
-                  <InteractiveCard
-                    key={key}
-                    index={idx}
-                    className={`rounded-xl p-5 border ${cardCls}`}
-                  >
-                    <h2 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3">
-                      Core Competencies
-                    </h2>
-                    <div className="space-y-4">
-                      {groupedSkills.map(([cat, list]) => (
-                        <div key={cat}>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className="h-3.5 w-0.5 rounded-full"
-                              style={{ backgroundColor: accent }}
-                            />
-                            <span
-                              style={{ color: accent }}
-                              className="text-xs font-bold uppercase tracking-wider"
-                            >
-                              {cat}
-                            </span>
-                          </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {list.map((s) => (
-                              <span
-                                key={s.id}
-                                className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[11px] font-medium transition-all hover:scale-[1.03] ${
-                                  isDark
-                                    ? "border-stone-800 bg-stone-950/70 text-stone-200"
-                                    : "border-stone-200 bg-stone-50 text-stone-800"
-                                }`}
-                              >
-                                <SkillGlyph
-                                  name={s.name}
-                                  className="h-3 w-3 shrink-0"
-                                  style={{ color: accent }}
-                                />
-                                {s.name}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </InteractiveCard>
+                  <div key={key} id="skills" className="scroll-mt-20">
+                    <InteractiveCard
+                      index={idx}
+                      className={`rounded-xl p-5 border ${cardCls}`}
+                    >
+                      <h2 className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-3">
+                        Core Competencies
+                      </h2>
+                      <LedgerSkills
+                        groups={groupedSkills}
+                        accentColor={accent}
+                        isDark={isDark}
+                      />
+                    </InteractiveCard>
+                  </div>
                 );
               }
 
               if (key === "education") {
                 return (
-                  <InteractiveCard
-                    key={key}
-                    index={idx}
-                    className={`rounded-xl p-5 border ${cardCls}`}
-                  >
-                    <h2 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3">
-                      Academic Credentials
-                    </h2>
-                    <div className="space-y-3">
-                      {data.education.map((edu) => (
-                        <div key={edu.id}>
-                          <div
-                            className={`flex items-center gap-1.5 text-sm font-semibold ${headingCls}`}
-                          >
-                            <GraduationCap
-                              style={{ color: accent }}
-                              className="h-4 w-4 shrink-0"
+                  <div key={key} id="education" className="scroll-mt-20">
+                    <InteractiveCard
+                      index={idx}
+                      className={`rounded-xl p-5 border ${cardCls}`}
+                    >
+                      <h2 className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-3">
+                        Academic Credentials
+                      </h2>
+                      <div className="space-y-3">
+                        {data.education.map((edu) => (
+                          <div key={edu.id}>
+                            <div
+                              className={`flex items-center gap-1.5 text-sm font-semibold ${headingCls}`}
+                            >
+                              <GraduationCap
+                                style={{ color: accent }}
+                                className="h-4 w-4 shrink-0"
+                              />
+                              {edu.institution}
+                            </div>
+                            <div className={`text-xs mt-0.5 ${bodyCls}`}>
+                              {[edu.degree, edu.field, edu.grade]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </div>
+                            <div className="text-[11px] text-stone-400 mt-0.5">
+                              {[
+                                edu.startDate,
+                                edu.endDate || (edu.current ? "Present" : ""),
+                              ]
+                                .filter(Boolean)
+                                .join(" – ")}
+                            </div>
+                            <EducationSubjectsList
+                              subjects={edu.subjects}
+                              accentColor={accent}
+                              isDark={isDark}
+                              className="mt-2"
                             />
-                            {edu.institution}
                           </div>
-                          <div className={`text-xs mt-0.5 ${bodyCls}`}>
-                            {[edu.degree, edu.field, edu.grade]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </div>
-                          <div className="text-[11px] text-stone-400 mt-0.5">
-                            {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")]
-                              .filter(Boolean)
-                              .join(" – ")}
-                          </div>
-                          <EducationSubjectsList
-                            subjects={edu.subjects}
-                            accentColor={accent}
-                            isDark={isDark}
-                            className="mt-2"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </InteractiveCard>
+                        ))}
+                      </div>
+                    </InteractiveCard>
+                  </div>
                 );
               }
 
               return (
-                <InteractiveCard
-                  key={key}
-                  index={idx}
-                  className={`rounded-xl p-5 border ${cardCls}`}
-                >
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-3">
-                    Board &amp; Certifications
-                  </h2>
-                  <ul className={`space-y-2 text-xs ${bodyCls}`}>
-                    {data.certifications.map((c) => (
-                      <li key={c.id} className="flex items-start gap-2">
-                        <ShieldCheck
-                          style={{ color: accent }}
-                          className="h-3.5 w-3.5 mt-0.5 shrink-0"
-                        />
-                        <span>
-                          <strong className={headingCls}>{c.name}</strong>
-                          {c.issuer ? ` — ${c.issuer}` : ""}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </InteractiveCard>
+                <div key={key} id="certifications" className="scroll-mt-20">
+                  <InteractiveCard
+                    index={idx}
+                    className={`rounded-xl p-5 border ${cardCls}`}
+                  >
+                    <h2 className="text-xs font-bold uppercase tracking-widest text-stone-500 mb-3">
+                      Board &amp; Certifications
+                    </h2>
+                    <ul className={`space-y-2 text-xs ${bodyCls}`}>
+                      {data.certifications.map((c) => (
+                        <li key={c.id} className="flex items-start gap-2">
+                          <ShieldCheck
+                            style={{ color: accent }}
+                            className="h-3.5 w-3.5 mt-0.5 shrink-0"
+                          />
+                          <span>
+                            <strong className={headingCls}>{c.name}</strong>
+                            {c.issuer ? ` — ${c.issuer}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </InteractiveCard>
+                </div>
               );
             })}
           </aside>
@@ -609,9 +608,12 @@ export function ExecutiveTemplate({
                                 style={{ color: accent }}
                                 className="font-serif text-base font-bold italic"
                               >
-                                {["I.", "II.", "III.", "IV.", "V.", "VI."][i] || `${i + 1}.`}
+                                {["I.", "II.", "III.", "IV.", "V.", "VI."][i] ||
+                                  `${i + 1}.`}
                               </span>
-                              <h3 className={`font-serif text-xl font-bold ${headingCls}`}>
+                              <h3
+                                className={`font-serif text-xl font-bold ${headingCls}`}
+                              >
                                 {exp.role}
                               </h3>
                             </div>
@@ -627,18 +629,24 @@ export function ExecutiveTemplate({
                             </span>
                           </div>
                           {exp.company && (
-                            <div className={`mt-1 pl-7 text-sm font-semibold ${bodyCls}`}>
+                            <div
+                              className={`mt-1 pl-7 text-sm font-semibold ${bodyCls}`}
+                            >
                               {exp.company}
                               {exp.location ? ` · ${exp.location}` : ""}
                             </div>
                           )}
                           {exp.description && (
-                            <p className={`mt-3 pl-7 text-sm leading-relaxed ${bodyCls}`}>
+                            <p
+                              className={`mt-3 pl-7 text-sm leading-relaxed ${bodyCls}`}
+                            >
                               {exp.description}
                             </p>
                           )}
                           {exp.highlights.length > 0 && (
-                            <ul className={`mt-3 pl-7 space-y-1.5 text-sm ${bodyCls}`}>
+                            <ul
+                              className={`mt-3 pl-7 space-y-1.5 text-sm ${bodyCls}`}
+                            >
                               {exp.highlights.map((h, hi) => (
                                 <li key={hi} className="flex items-start gap-2">
                                   <CheckCircle2
@@ -678,7 +686,9 @@ export function ExecutiveTemplate({
                             className="h-5 w-5 shrink-0 mt-0.5"
                           />
                           <div>
-                            <div className={`font-semibold text-sm ${headingCls}`}>
+                            <div
+                              className={`font-semibold text-sm ${headingCls}`}
+                            >
                               {ach.title}
                             </div>
                             {ach.description && (
@@ -711,7 +721,9 @@ export function ExecutiveTemplate({
                           className={`rounded-xl p-5 border ${cardCls}`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className={`font-bold ${headingCls}`}>{p.name}</div>
+                            <div className={`font-bold ${headingCls}`}>
+                              {p.name}
+                            </div>
                             {(p.liveUrl || p.repoUrl) && (
                               <a
                                 href={p.liveUrl || p.repoUrl}
@@ -732,6 +744,11 @@ export function ExecutiveTemplate({
                               {p.description}
                             </p>
                           )}
+                          <HighlightList
+                            items={p.highlights}
+                            accentColor={accent}
+                            className={`${bodyCls}`}
+                          />
                         </InteractiveCard>
                       ))}
                     </div>
@@ -761,7 +778,9 @@ export function ExecutiveTemplate({
                         >
                           Advisory &amp; Correspondence
                         </div>
-                        <p className={`mt-1 text-base font-semibold ${headingCls}`}>
+                        <p
+                          className={`mt-1 text-base font-semibold ${headingCls}`}
+                        >
                           {data.contact.headline ||
                             "Available for executive leadership & board advisory."}
                         </p>

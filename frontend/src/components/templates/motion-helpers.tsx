@@ -103,44 +103,6 @@ export function InteractiveCard({
   );
 }
 
-export function AnimatedProgressBar({
-  percent,
-  accentColor,
-  trackClass = "bg-white/10",
-  delay = 0.08,
-}: {
-  percent: number;
-  accentColor: string;
-  trackClass?: string;
-  delay?: number;
-}) {
-  const reduce = useReducedMotion();
-  const clamped = Math.max(25, Math.min(100, percent));
-
-  return (
-    <div className={`h-1.5 w-full overflow-hidden rounded-full ${trackClass}`}>
-      {reduce ? (
-        <div
-          className="h-full rounded-full"
-          style={{ width: `${clamped}%`, backgroundColor: accentColor }}
-        />
-      ) : (
-        <motion.div
-          initial={{ width: "0%" }}
-          whileInView={{ width: `${clamped}%` }}
-          viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.85, delay, ease: EASE_OUT_EXPO }}
-          className="h-full rounded-full"
-          style={{
-            background: `linear-gradient(90deg, ${accentColor}, ${accentColor}cc)`,
-            boxShadow: `0 0 10px ${accentColor}66`,
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
 export function DoodleFloat({
   children,
   className = "",

@@ -24,6 +24,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -40,11 +41,11 @@ import {
 } from "./motion-helpers";
 import {
   EducationShowcaseGrid,
-  SkillTileShowcase,
   ThemeDoodleBackdrop,
   TimelineExperienceCards,
   WorkshopsCertsColumn,
 } from "./template-visuals";
+import { CodeFileSkills } from "./skill-sections";
 import { OptionalPortfolioSections } from "./OptionalPortfolioSections";
 
 const DEV_NAV_LABELS: Record<string, string> = {
@@ -66,13 +67,14 @@ export function DeveloperDarkTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#22d3ee";
   const { isDark, toggleTheme } = useTemplateTheme(
     true,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#22d3ee";
+  const accent = readableAccent(baseAccent, isDark ? "dark" : "light");
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -83,13 +85,7 @@ export function DeveloperDarkTemplate({
 
   const [inspectorTab, setInspectorTab] = useState<"json" | "profile">("json");
   const [copiedJson, setCopiedJson] = useState(false);
-  const [selectedSkillCat, setSelectedSkillCat] = useState<string>("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const visibleSkillGroups =
-    selectedSkillCat === "All"
-      ? groupedSkills
-      : groupedSkills.filter(([cat]) => cat === selectedSkillCat);
 
   const handleSlug = (data.personal.name || "dev")
     .toLowerCase()
@@ -358,7 +354,9 @@ export function DeveloperDarkTemplate({
                 <div className="mt-6 flex flex-wrap items-center gap-3">
                   {(data.projects.length > 0 || data.experience.length > 0) && (
                     <a
-                      href={data.projects.length > 0 ? "#projects" : "#experience"}
+                      href={
+                        data.projects.length > 0 ? "#projects" : "#experience"
+                      }
                       style={{ backgroundColor: accent }}
                       className={`group inline-flex items-center gap-2 rounded-xl px-5 py-2.5 font-mono text-xs sm:text-sm font-bold shadow-sm transition-all hover:-translate-y-0.5 ${
                         isDark ? "text-slate-950" : "text-white"
@@ -539,23 +537,41 @@ export function DeveloperDarkTemplate({
                         </div>
 
                         <div className="grid grid-cols-3 gap-2 font-mono text-center">
-                          <div className={`rounded-xl border p-2.5 ${subPanelCls}`}>
-                            <div className={`text-base font-bold ${headingCls}`}>
+                          <div
+                            className={`rounded-xl border p-2.5 ${subPanelCls}`}
+                          >
+                            <div
+                              className={`text-base font-bold ${headingCls}`}
+                            >
                               {data.experience.length}
                             </div>
-                            <div className={`text-[10px] ${mutedCls}`}>ROLES</div>
+                            <div className={`text-[10px] ${mutedCls}`}>
+                              ROLES
+                            </div>
                           </div>
-                          <div className={`rounded-xl border p-2.5 ${subPanelCls}`}>
-                            <div className={`text-base font-bold ${headingCls}`}>
+                          <div
+                            className={`rounded-xl border p-2.5 ${subPanelCls}`}
+                          >
+                            <div
+                              className={`text-base font-bold ${headingCls}`}
+                            >
                               {data.projects.length}
                             </div>
-                            <div className={`text-[10px] ${mutedCls}`}>REPOS</div>
+                            <div className={`text-[10px] ${mutedCls}`}>
+                              REPOS
+                            </div>
                           </div>
-                          <div className={`rounded-xl border p-2.5 ${subPanelCls}`}>
-                            <div className={`text-base font-bold ${headingCls}`}>
+                          <div
+                            className={`rounded-xl border p-2.5 ${subPanelCls}`}
+                          >
+                            <div
+                              className={`text-base font-bold ${headingCls}`}
+                            >
                               {data.skills.length}
                             </div>
-                            <div className={`text-[10px] ${mutedCls}`}>STACK</div>
+                            <div className={`text-[10px] ${mutedCls}`}>
+                              STACK
+                            </div>
                           </div>
                         </div>
                       </motion.div>
@@ -593,7 +609,9 @@ export function DeveloperDarkTemplate({
                       <span>02</span>
                       <span>03</span>
                     </div>
-                    <p className={`text-sm sm:text-base leading-relaxed ${bodyCls}`}>
+                    <p
+                      className={`text-sm sm:text-base leading-relaxed ${bodyCls}`}
+                    >
                       {data.summary}
                     </p>
                   </div>
@@ -605,51 +623,16 @@ export function DeveloperDarkTemplate({
           if (key === "skills") {
             return (
               <TemplateSectionReveal key={key} id="skills">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                  <h2
-                    style={{ color: accent }}
-                    className="font-mono text-sm font-semibold"
-                  >
-                    {num}. // tech_stack
-                  </h2>
-
-                  {groupedSkills.length > 1 && (
-                    <div className="no-print flex flex-wrap gap-1.5 font-mono">
-                      {["All", ...groupedSkills.map(([cat]) => cat)].map(
-                        (cat) => {
-                          const active = selectedSkillCat === cat;
-                          return (
-                            <button
-                              key={cat}
-                              type="button"
-                              onClick={() => setSelectedSkillCat(cat)}
-                              style={
-                                active ? { backgroundColor: accent } : undefined
-                              }
-                              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${
-                                active
-                                  ? isDark
-                                    ? "text-slate-950"
-                                    : "text-white"
-                                  : isDark
-                                    ? "bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-700"
-                                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
-                              }`}
-                            >
-                              {cat}
-                            </button>
-                          );
-                        }
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <SkillTileShowcase
-                  groupedSkills={visibleSkillGroups}
+                <h2
+                  style={{ color: accent }}
+                  className="mb-4 font-mono text-sm font-semibold"
+                >
+                  {num}. // tech_stack
+                </h2>
+                <CodeFileSkills
+                  groups={groupedSkills}
                   accentColor={accent}
                   isDark={isDark}
-                  variant="developer"
                 />
               </TemplateSectionReveal>
             );
@@ -726,7 +709,9 @@ export function DeveloperDarkTemplate({
                         </div>
 
                         {proj.description && (
-                          <p className={`mt-3 text-sm leading-relaxed ${bodyCls}`}>
+                          <p
+                            className={`mt-3 text-sm leading-relaxed ${bodyCls}`}
+                          >
                             {proj.description}
                           </p>
                         )}
@@ -903,8 +888,11 @@ export function DeveloperDarkTemplate({
                     <div className={`font-mono text-xs ${mutedCls}`}>
                       $ connect --open
                     </div>
-                    <h3 className={`text-lg sm:text-xl font-bold mt-1 ${headingCls}`}>
-                      {data.contact.headline || "Let's build something reliable."}
+                    <h3
+                      className={`text-lg sm:text-xl font-bold mt-1 ${headingCls}`}
+                    >
+                      {data.contact.headline ||
+                        "Let's build something reliable."}
                     </h3>
                     {data.contact.availability && (
                       <p className={`mt-1 text-xs font-mono ${mutedCls}`}>

@@ -18,6 +18,7 @@ import {
   getInitials,
   getVisibleSections,
   groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -25,6 +26,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -32,10 +34,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  SkillGlyph,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { ThemeDoodleBackdrop } from "./template-visuals";
+import { GradientBentoSkills } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -60,13 +60,14 @@ export function ModernGradientTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#6366f1";
   const { isDark, toggleTheme } = useTemplateTheme(
     false,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#6366f1";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -265,7 +266,9 @@ export function ModernGradientTemplate({
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     <a
-                      href={data.projects.length > 0 ? "#projects" : "#experience"}
+                      href={
+                        data.projects.length > 0 ? "#projects" : "#experience"
+                      }
                       className="group inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-sm transition hover:-translate-y-0.5"
                     >
                       Explore Bento Work
@@ -283,7 +286,11 @@ export function ModernGradientTemplate({
                   </div>
 
                   <div className="mt-6">
-                    <ContactBadges data={data} onTrackEvent={onTrackEvent} dark />
+                    <ContactBadges
+                      data={data}
+                      onTrackEvent={onTrackEvent}
+                      dark
+                    />
                   </div>
                 </div>
               </div>
@@ -298,28 +305,36 @@ export function ModernGradientTemplate({
                   className="pointer-events-none absolute -inset-2 rounded-[28px] border-2 opacity-30 translate-x-2 translate-y-2"
                 />
                 <div className="relative grid grid-cols-2 gap-3">
-                  <div className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}>
+                  <div
+                    className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}
+                  >
                     <Layers style={{ color: accent }} className="h-5 w-5" />
                     <div className={`mt-3 text-2xl font-bold ${headingCls}`}>
                       {data.skills.length}
                     </div>
                     <div className={`text-xs ${mutedCls}`}>Core Skills</div>
                   </div>
-                  <div className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}>
+                  <div
+                    className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}
+                  >
                     <Briefcase style={{ color: accent }} className="h-5 w-5" />
                     <div className={`mt-3 text-2xl font-bold ${headingCls}`}>
                       {data.experience.length}
                     </div>
                     <div className={`text-xs ${mutedCls}`}>Roles Held</div>
                   </div>
-                  <div className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}>
+                  <div
+                    className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}
+                  >
                     <Sparkles style={{ color: accent }} className="h-5 w-5" />
                     <div className={`mt-3 text-2xl font-bold ${headingCls}`}>
                       {data.projects.length}
                     </div>
                     <div className={`text-xs ${mutedCls}`}>Projects</div>
                   </div>
-                  <div className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}>
+                  <div
+                    className={`tpl-card-gleam rounded-3xl border p-5 transition-transform duration-300 hover:-translate-y-1 ${cardCls}`}
+                  >
                     <MapPin style={{ color: accent }} className="h-5 w-5" />
                     <div
                       className={`mt-3 truncate text-sm font-bold ${headingCls}`}
@@ -331,46 +346,6 @@ export function ModernGradientTemplate({
                 </div>
               </div>
             </HeroFadeUp>
-          </div>
-
-          {/* Ref Image 2: Oversized Hairline Metric Divider Row */}
-          <div
-            className={`mt-8 rounded-3xl border p-6 tpl-stats-grid text-center divide-y sm:divide-y-0 sm:divide-x ${
-              isDark ? "divide-slate-800" : "divide-slate-200/80"
-            } ${cardCls}`}
-          >
-            <div className="py-1">
-              <div style={{ color: accent }} className="text-3xl font-black">
-                {data.projects.length}+
-              </div>
-              <div className={`mt-0.5 text-xs font-medium ${mutedCls}`}>
-                Projects Completed
-              </div>
-            </div>
-            <div className="py-1">
-              <div style={{ color: accent }} className="text-3xl font-black">
-                {data.skills.length}+
-              </div>
-              <div className={`mt-0.5 text-xs font-medium ${mutedCls}`}>
-                Skills &amp; Stack
-              </div>
-            </div>
-            <div className="py-1">
-              <div style={{ color: accent }} className="text-3xl font-black">
-                {data.experience.length}+
-              </div>
-              <div className={`mt-0.5 text-xs font-medium ${mutedCls}`}>
-                Experience Roles
-              </div>
-            </div>
-            <div className="py-1">
-              <div style={{ color: accent }} className="text-3xl font-black">
-                {data.certifications.length + data.achievements.length}+
-              </div>
-              <div className={`mt-0.5 text-xs font-medium ${mutedCls}`}>
-                Honors &amp; Certs
-              </div>
-            </div>
           </div>
         </section>
 
@@ -406,66 +381,14 @@ export function ModernGradientTemplate({
             if (key === "skills") {
               return (
                 <TemplateSectionReveal key={key} id="skills">
-                  {/* Ref Image 2: Left Intro + Right Staggered Capability Blocks */}
-                  <div className="tpl-executive-grid items-start">
-                    <div>
-                      <span
-                        style={{ color: accent }}
-                        className="text-xs font-bold uppercase tracking-widest"
-                      >
-                        Capabilities
-                      </span>
-                      <h2 className={`mt-1 text-2xl font-bold ${headingCls}`}>
-                        Skills &amp; Expertise
-                      </h2>
-                      <p className={`mt-2 text-sm leading-relaxed ${bodyCls}`}>
-                        Specialized domains grouped across systems, engineering craft, and delivery tools.
-                      </p>
-                    </div>
-
-                    <div className="tpl-grid-2">
-                      {groupedSkills.map(([cat, list], i) => (
-                        <InteractiveCard
-                          key={cat}
-                          index={i}
-                          className={`tpl-card-gleam rounded-3xl border p-5 transition-all duration-300 ${cardCls} ${
-                            i % 2 === 1 ? "sm:translate-y-3" : ""
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 mb-3">
-                            <span
-                              style={{ color: accent }}
-                              className="text-xs font-bold uppercase tracking-wider"
-                            >
-                              {cat}
-                            </span>
-                            <span className={`text-[11px] font-mono ${mutedCls}`}>
-                              {list.length}
-                            </span>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {list.map((sk) => (
-                              <span
-                                key={sk.id}
-                                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
-                                  isDark
-                                    ? "bg-slate-800 text-slate-200"
-                                    : "bg-slate-100 text-slate-800"
-                                }`}
-                              >
-                                <SkillGlyph
-                                  name={sk.name}
-                                  className="h-3 w-3"
-                                  style={{ color: accent }}
-                                />
-                                {sk.name}
-                              </span>
-                            ))}
-                          </div>
-                        </InteractiveCard>
-                      ))}
-                    </div>
-                  </div>
+                  <h2 className={`text-2xl font-bold mb-5 px-1 ${headingCls}`}>
+                    Skills &amp; Expertise
+                  </h2>
+                  <GradientBentoSkills
+                    groups={groupedSkills}
+                    accentColor={accent}
+                    isDark={isDark}
+                  />
                 </TemplateSectionReveal>
               );
             }
@@ -493,31 +416,50 @@ export function ModernGradientTemplate({
                         <div className="pl-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-3">
                             <span
-                              style={{ backgroundColor: `${accent}18`, color: accent }}
+                              style={{
+                                backgroundColor: `${accent}18`,
+                                color: accent,
+                              }}
                               className="flex h-10 w-10 items-center justify-center rounded-2xl"
                             >
                               <Briefcase className="h-4 w-4" />
                             </span>
                             <div>
-                              <h3 className={`font-bold ${headingCls}`}>{exp.role}</h3>
+                              <h3 className={`font-bold ${headingCls}`}>
+                                {exp.role}
+                              </h3>
                               <p className={`text-xs font-medium ${mutedCls}`}>
-                                {[exp.company, exp.location].filter(Boolean).join(" · ")}
+                                {[exp.company, exp.location]
+                                  .filter(Boolean)
+                                  .join(" · ")}
                               </p>
                             </div>
                           </div>
                           <span
                             className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              isDark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-600"
+                              isDark
+                                ? "bg-slate-800 text-slate-300"
+                                : "bg-slate-100 text-slate-600"
                             }`}
                           >
-                            {[exp.startDate, exp.endDate || (exp.current ? "Present" : "")]
+                            {[
+                              exp.startDate,
+                              exp.endDate || (exp.current ? "Present" : ""),
+                            ]
                               .filter(Boolean)
                               .join(" – ")}
                           </span>
                         </div>
                         {exp.description && (
-                          <p className={`mt-3 pl-2 text-sm ${bodyCls}`}>{exp.description}</p>
+                          <p className={`mt-3 pl-2 text-sm ${bodyCls}`}>
+                            {exp.description}
+                          </p>
                         )}
+                        <HighlightList
+                          items={exp.highlights}
+                          accentColor={accent}
+                          className={`pl-2 ${bodyCls}`}
+                        />
                       </InteractiveCard>
                     ))}
                   </div>
@@ -572,6 +514,11 @@ export function ModernGradientTemplate({
                               {proj.description}
                             </p>
                           )}
+                          <HighlightList
+                            items={proj.highlights}
+                            accentColor={accent}
+                            className={`${bodyCls}`}
+                          />
                         </div>
                         {proj.technologies.length > 0 && (
                           <div className="mt-4 flex flex-wrap gap-1.5">
@@ -610,10 +557,15 @@ export function ModernGradientTemplate({
                         className={`tpl-card-gleam rounded-3xl p-6 border ${cardCls}`}
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <div className={`font-bold ${headingCls}`}>{edu.institution}</div>
+                          <div className={`font-bold ${headingCls}`}>
+                            {edu.institution}
+                          </div>
                           {edu.grade && (
                             <span
-                              style={{ backgroundColor: `${accent}18`, color: accent }}
+                              style={{
+                                backgroundColor: `${accent}18`,
+                                color: accent,
+                              }}
                               className="rounded-full px-2.5 py-0.5 text-xs font-bold"
                             >
                               {edu.grade}
@@ -624,7 +576,12 @@ export function ModernGradientTemplate({
                           {[edu.degree, edu.field].filter(Boolean).join(" · ")}
                         </div>
                         <div className={`text-xs mt-2 ${mutedCls}`}>
-                          {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")].filter(Boolean).join(" – ")}
+                          {[
+                            edu.startDate,
+                            edu.endDate || (edu.current ? "Present" : ""),
+                          ]
+                            .filter(Boolean)
+                            .join(" – ")}
                         </div>
                         <EducationSubjectsList
                           subjects={edu.subjects}
@@ -642,7 +599,9 @@ export function ModernGradientTemplate({
               return (
                 <TemplateSectionReveal key={key} id="certifications">
                   <div className={`rounded-3xl p-6 border ${cardCls}`}>
-                    <h2 className={`flex items-center gap-2 text-base font-bold mb-3 ${headingCls}`}>
+                    <h2
+                      className={`flex items-center gap-2 text-base font-bold mb-3 ${headingCls}`}
+                    >
                       <Award style={{ color: accent }} className="h-4 w-4" />
                       Certifications
                     </h2>
@@ -651,10 +610,14 @@ export function ModernGradientTemplate({
                         <div
                           key={c.id}
                           className={`rounded-2xl border p-4 ${
-                            isDark ? "border-slate-800 bg-slate-950/50" : "border-slate-100 bg-slate-50"
+                            isDark
+                              ? "border-slate-800 bg-slate-950/50"
+                              : "border-slate-100 bg-slate-50"
                           }`}
                         >
-                          <div className={`text-sm font-bold ${headingCls}`}>{c.name}</div>
+                          <div className={`text-sm font-bold ${headingCls}`}>
+                            {c.name}
+                          </div>
                           {(c.issuer || c.date) && (
                             <div className={`text-xs mt-0.5 ${mutedCls}`}>
                               {[c.issuer, c.date].filter(Boolean).join(" · ")}
@@ -671,7 +634,9 @@ export function ModernGradientTemplate({
             if (key === "achievements") {
               return (
                 <TemplateSectionReveal key={key} id={key}>
-                  <div className={`rounded-3xl p-6 border tpl-card-gleam ${cardCls}`}>
+                  <div
+                    className={`rounded-3xl p-6 border tpl-card-gleam ${cardCls}`}
+                  >
                     <h2
                       className={`flex items-center gap-2 text-base font-bold capitalize mb-3 ${headingCls}`}
                     >

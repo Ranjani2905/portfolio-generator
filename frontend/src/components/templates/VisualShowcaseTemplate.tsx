@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  Image as ImageIcon,
   MapPin,
   Menu,
   Sparkles,
@@ -17,6 +16,8 @@ import {
   getFontClass,
   getInitials,
   getVisibleSections,
+  groupSkillsByCategory,
+  readableAccent,
   useTemplateTheme,
   type TemplateRenderProps,
 } from "./types";
@@ -24,6 +25,7 @@ import {
   ContactBadges,
   hasSectionContent,
   ResumePrintButton,
+  HighlightList,
   ThemeToggleButton,
 } from "./section-helpers";
 import {
@@ -31,10 +33,8 @@ import {
   InteractiveCard,
   TemplateSectionReveal,
 } from "./motion-helpers";
-import {
-  SpotlightCircularSkillGrid,
-  ThemeDoodleBackdrop,
-} from "./template-visuals";
+import { ThemeDoodleBackdrop } from "./template-visuals";
+import { GalleryPlateSkills, PlateArt } from "./skill-sections";
 import {
   EducationSubjectsList,
   OptionalPortfolioSections,
@@ -59,13 +59,14 @@ export function VisualShowcaseTemplate({
   themeMode,
   onToggleTheme,
 }: TemplateRenderProps) {
-  const accent = settings.accentColor || "#ea580c";
   const { isDark, toggleTheme } = useTemplateTheme(
     true,
     settings,
     themeMode,
     onToggleTheme
   );
+  const baseAccent = settings.accentColor || "#ea580c";
+  const accent = isDark ? readableAccent(baseAccent, "dark") : baseAccent;
   const sections = getVisibleSections(settings).filter((k) =>
     hasSectionContent(data, k)
   );
@@ -314,7 +315,9 @@ export function VisualShowcaseTemplate({
 
             {/* Right: Interactive Spotlight Reel */}
             <HeroFadeUp delay={0.16}>
-              <div className={`tpl-card-gleam rounded-2xl border overflow-hidden shadow-2xl ${cardCls}`}>
+              <div
+                className={`tpl-card-gleam rounded-2xl border overflow-hidden shadow-2xl ${cardCls}`}
+              >
                 <div
                   className={`flex items-center justify-between px-4 py-2.5 border-b ${borderCls}`}
                 >
@@ -382,22 +385,11 @@ export function VisualShowcaseTemplate({
                           className="h-44 w-full object-cover"
                         />
                       ) : (
-                        <div
-                          style={{
-                            background: isDark
-                              ? `radial-gradient(circle at 30% 30%, ${accent}55, #171717 75%)`
-                              : `radial-gradient(circle at 30% 30%, ${accent}30, #f5f5f5 75%)`,
-                          }}
-                          className="h-40 flex flex-col items-center justify-center p-5"
-                        >
-                          <ImageIcon
-                            style={{ color: accent }}
-                            className="h-9 w-9 opacity-85"
-                          />
-                          <span className={`mt-2 text-xs ${mutedCls}`}>
-                            {activeSpotlight.name}
-                          </span>
-                        </div>
+                        <PlateArt
+                          index={spotlightIdx}
+                          accentColor={accent}
+                          className="h-40"
+                        />
                       )}
                       <div className="p-4">
                         <div className="flex items-center justify-between gap-2">
@@ -467,22 +459,11 @@ export function VisualShowcaseTemplate({
                           />
                         </div>
                       ) : (
-                        <div
-                          style={{
-                            background: isDark
-                              ? `radial-gradient(circle at 30% 30%, ${accent}44, #171717 75%)`
-                              : `radial-gradient(circle at 30% 30%, ${accent}25, #f5f5f5 75%)`,
-                          }}
-                          className={`h-44 flex flex-col items-center justify-center p-6 border-b ${borderCls}`}
-                        >
-                          <ImageIcon
-                            style={{ color: accent }}
-                            className="h-8 w-8 opacity-80 transition-transform duration-300 group-hover:scale-110"
-                          />
-                          <span className={`mt-2 text-xs ${mutedCls}`}>
-                            Showcase 0{i + 1}
-                          </span>
-                        </div>
+                        <PlateArt
+                          index={i}
+                          accentColor={accent}
+                          className="h-44"
+                        />
                       )}
                       <div className="p-5 flex-1 flex flex-col justify-between">
                         <div>
@@ -512,6 +493,11 @@ export function VisualShowcaseTemplate({
                               {proj.description}
                             </p>
                           )}
+                          <HighlightList
+                            items={proj.highlights}
+                            accentColor={accent}
+                            className={`${bodyCls}`}
+                          />
                         </div>
                         {proj.technologies.length > 0 && (
                           <div className="mt-3 flex flex-wrap gap-1">
@@ -549,24 +535,36 @@ export function VisualShowcaseTemplate({
                       }}
                       className={`tpl-card-gleam rounded-2xl border p-5 flex flex-col justify-between min-h-[120px] ${borderCls}`}
                     >
-                      <span className={`text-[11px] font-bold uppercase tracking-widest ${mutedCls}`}>
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-widest ${mutedCls}`}
+                      >
                         Selected
                       </span>
                       <div className={`text-2xl font-black ${headingCls}`}>
-                        {String(data.projects.length).padStart(2, "0")}+ Works
+                        {String(data.projects.length).padStart(2, "0")} Works
                       </div>
                     </div>
-                    <div className={`tpl-card-gleam rounded-2xl border p-5 flex flex-col justify-center ${cardCls}`}>
-                      <div style={{ color: accent }} className="text-3xl font-black">
-                        {data.skills.length}+
+                    <div
+                      className={`tpl-card-gleam rounded-2xl border p-5 flex flex-col justify-center ${cardCls}`}
+                    >
+                      <div
+                        style={{ color: accent }}
+                        className="text-3xl font-black"
+                      >
+                        {data.skills.length}
                       </div>
                       <div className={`text-xs font-medium mt-1 ${mutedCls}`}>
                         Creative Mediums
                       </div>
                     </div>
-                    <div className={`tpl-card-gleam rounded-2xl border p-5 flex flex-col justify-center ${cardCls}`}>
-                      <div style={{ color: accent }} className="text-3xl font-black">
-                        {data.experience.length}+
+                    <div
+                      className={`tpl-card-gleam rounded-2xl border p-5 flex flex-col justify-center ${cardCls}`}
+                    >
+                      <div
+                        style={{ color: accent }}
+                        className="text-3xl font-black"
+                      >
+                        {data.experience.length}
                       </div>
                       <div className={`text-xs font-medium mt-1 ${mutedCls}`}>
                         Production Credits
@@ -578,10 +576,14 @@ export function VisualShowcaseTemplate({
                       }}
                       className={`tpl-card-gleam rounded-2xl border p-5 flex flex-col justify-between min-h-[120px] ${cardCls}`}
                     >
-                      <span className={`text-[11px] font-bold uppercase tracking-widest ${mutedCls}`}>
+                      <span
+                        className={`text-[11px] font-bold uppercase tracking-widest ${mutedCls}`}
+                      >
                         Base
                       </span>
-                      <div className={`text-sm font-bold truncate ${headingCls}`}>
+                      <div
+                        className={`text-sm font-bold truncate ${headingCls}`}
+                      >
                         {data.personal.location || "Global Studio"}
                       </div>
                     </div>
@@ -594,29 +596,41 @@ export function VisualShowcaseTemplate({
                     >
                       Creator Dossier
                     </span>
-                    <h2 className={`mt-1 text-2xl sm:text-3xl font-extrabold ${headingCls}`}>
+                    <h2
+                      className={`mt-1 text-2xl sm:text-3xl font-extrabold ${headingCls}`}
+                    >
                       WHO AM I ?
                     </h2>
-                    <p className={`mt-3 text-sm sm:text-base leading-relaxed ${bodyCls}`}>
+                    <p
+                      className={`mt-3 text-sm sm:text-base leading-relaxed ${bodyCls}`}
+                    >
                       {data.summary}
                     </p>
-                    <dl className={`mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t pt-4 text-xs ${borderCls}`}>
+                    <dl
+                      className={`mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t pt-4 text-xs ${borderCls}`}
+                    >
                       {data.personal.title && (
                         <div>
                           <dt className={mutedCls}>Discipline</dt>
-                          <dd className={`font-semibold ${headingCls}`}>{data.personal.title}</dd>
+                          <dd className={`font-semibold ${headingCls}`}>
+                            {data.personal.title}
+                          </dd>
                         </div>
                       )}
                       {data.personal.location && (
                         <div>
                           <dt className={mutedCls}>Location</dt>
-                          <dd className={`font-semibold ${headingCls}`}>{data.personal.location}</dd>
+                          <dd className={`font-semibold ${headingCls}`}>
+                            {data.personal.location}
+                          </dd>
                         </div>
                       )}
                       {data.contact.availability && (
                         <div>
                           <dt className={mutedCls}>Availability</dt>
-                          <dd className={`font-semibold ${headingCls}`}>{data.contact.availability}</dd>
+                          <dd className={`font-semibold ${headingCls}`}>
+                            {data.contact.availability}
+                          </dd>
                         </div>
                       )}
                     </dl>
@@ -642,7 +656,10 @@ export function VisualShowcaseTemplate({
                       className="group py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors"
                     >
                       <div className="flex items-baseline gap-3">
-                        <span style={{ color: accent }} className="font-mono text-xs font-bold">
+                        <span
+                          style={{ color: accent }}
+                          className="font-mono text-xs font-bold"
+                        >
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <div>
@@ -659,10 +676,20 @@ export function VisualShowcaseTemplate({
                               {exp.description}
                             </p>
                           )}
+                          <HighlightList
+                            items={exp.highlights}
+                            accentColor={accent}
+                            className={`max-w-2xl ${bodyCls}`}
+                          />
                         </div>
                       </div>
-                      <span className={`font-mono text-xs shrink-0 ${mutedCls}`}>
-                        {[exp.startDate, exp.endDate || (exp.current ? "Present" : "")]
+                      <span
+                        className={`font-mono text-xs shrink-0 ${mutedCls}`}
+                      >
+                        {[
+                          exp.startDate,
+                          exp.endDate || (exp.current ? "Present" : ""),
+                        ]
                           .filter(Boolean)
                           .join(" – ")}
                       </span>
@@ -683,12 +710,14 @@ export function VisualShowcaseTemplate({
                   >
                     Capabilities
                   </span>
-                  <h2 className={`mt-1 text-2xl sm:text-3xl font-extrabold ${headingCls}`}>
+                  <h2
+                    className={`mt-1 text-2xl sm:text-3xl font-extrabold ${headingCls}`}
+                  >
                     Disciplines &amp; Tools
                   </h2>
                 </div>
-                <SpotlightCircularSkillGrid
-                  skills={data.skills}
+                <GalleryPlateSkills
+                  groups={groupSkillsByCategory(data.skills)}
                   accentColor={accent}
                   isDark={isDark}
                 />
@@ -706,21 +735,25 @@ export function VisualShowcaseTemplate({
                 </h2>
                 <div className={`divide-y border-y ${borderCls}`}>
                   {data.education.map((edu) => (
-                    <div
-                      key={edu.id}
-                      className="py-3.5"
-                    >
+                    <div key={edu.id} className="py-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className={`font-bold text-sm ${headingCls}`}>
                             {edu.institution}
                           </span>
                           <span className={`ml-2 text-xs ${bodyCls}`}>
-                            {[edu.degree, edu.field, edu.grade].filter(Boolean).join(" · ")}
+                            {[edu.degree, edu.field, edu.grade]
+                              .filter(Boolean)
+                              .join(" · ")}
                           </span>
                         </div>
                         <span className={`font-mono text-xs ${mutedCls}`}>
-                          {[edu.startDate, edu.endDate || (edu.current ? "Present" : "")].filter(Boolean).join(" – ")}
+                          {[
+                            edu.startDate,
+                            edu.endDate || (edu.current ? "Present" : ""),
+                          ]
+                            .filter(Boolean)
+                            .join(" – ")}
                         </span>
                       </div>
                       <EducationSubjectsList
@@ -745,25 +778,30 @@ export function VisualShowcaseTemplate({
                   {key}
                 </h2>
                 <div className="tpl-grid-2">
-                  {(key === "certifications" ? data.certifications : data.achievements).map(
-                    (item, i) => {
-                      const title = "name" in item ? item.name : item.title;
-                      const sub =
-                        "description" in item
-                          ? item.description
-                          : [item.issuer, item.date].filter(Boolean).join(" · ");
-                      return (
-                        <InteractiveCard
-                          key={item.id}
-                          index={i}
-                          className={`tpl-card-gleam rounded-xl border p-4 ${cardCls}`}
-                        >
-                          <div className={`text-sm font-bold ${headingCls}`}>{title}</div>
-                          {sub && <p className={`mt-1 text-xs ${mutedCls}`}>{sub}</p>}
-                        </InteractiveCard>
-                      );
-                    }
-                  )}
+                  {(key === "certifications"
+                    ? data.certifications
+                    : data.achievements
+                  ).map((item, i) => {
+                    const title = "name" in item ? item.name : item.title;
+                    const sub =
+                      "description" in item
+                        ? item.description
+                        : [item.issuer, item.date].filter(Boolean).join(" · ");
+                    return (
+                      <InteractiveCard
+                        key={item.id}
+                        index={i}
+                        className={`tpl-card-gleam rounded-xl border p-4 ${cardCls}`}
+                      >
+                        <div className={`text-sm font-bold ${headingCls}`}>
+                          {title}
+                        </div>
+                        {sub && (
+                          <p className={`mt-1 text-xs ${mutedCls}`}>{sub}</p>
+                        )}
+                      </InteractiveCard>
+                    );
+                  })}
                 </div>
               </TemplateSectionReveal>
             );
